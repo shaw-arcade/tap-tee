@@ -87,12 +87,28 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 #mult { font-size: 19px; }
 #mult.pop { animation: pop .35s; }
 @keyframes pop { 40% { transform: scale(1.7); } }
-#viewBtn { position: absolute; left: 10px; bottom: calc(150px + var(--bottom)); }
+#viewBtn { position: absolute; left: 10px; bottom: calc(196px + var(--bottom)); }
 #hudBottom {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 10px calc(10px + var(--bottom));
   display: grid; grid-template-columns: 84px 1fr 84px; gap: 8px; text-align: center;
   background: var(--deep); border-radius: 18px 18px 0 0; border-top: 1px solid var(--line);
 }
+/* The power-up row. It is always there and always the same height, so nothing moves when one is earned. */
+#tray { grid-column: 1 / -1; position: relative; height: 38px; display: flex; gap: 6px; align-items: center; }
+#badges { flex: 1; display: flex; gap: 4px; justify-content: center; }
+#redoBtn { pointer-events: auto; flex: none; width: 104px; height: 35px; margin-bottom: 5px; padding: 0; border-radius: 12px; font-size: 17px; line-height: 1; background: var(--sun); box-shadow: 0 3px 0 var(--sunDark); }
+#redoBtn small, #redoEnd small { display: block; font: 600 12px/1.15 system-ui, -apple-system, sans-serif; }
+.badge { flex: 0 1 auto; white-space: nowrap; padding: 3px 7px 4px; border-radius: 10px; font-size: 13px; line-height: 1.05; background: var(--sun); color: var(--ink); }
+.badge.saved { background: none; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5); }
+#tray.many .badge { font-size: 11px; padding: 4px 3px 5px; }
+#trayNote { font-size: 14px; color: var(--mint); }
+#toast { position: absolute; inset: 0; display: grid; align-content: center; border-radius: 12px; background: var(--deep); font-size: 15px; line-height: 1.2; color: #fff; }
+#toast b { display: block; font-weight: 400; font-size: 17px; line-height: 1.15; color: var(--sun); }
+#tray.redo #toast { right: 110px; font-size: 13px; }                 /* never over the button */
+#tray.redo #toast b { font-size: 15px; }
+#tray.redo { pointer-events: auto; }                /* a near miss on the button is not a shot tap */
+#toast.pop { animation: rise .25s; }
+@keyframes rise { from { transform: scale(.9); } }
 #clubRow { grid-column: 1 / -1; display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; background: rgba(0, 0, 0, .25); border-radius: 14px; }
 #clubRow button { pointer-events: auto; height: 48px; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 #a9c9b4; padding: 0; }
 #clubRow button:active { transform: translateY(2px); box-shadow: 0 1px 0 #a9c9b4; }
@@ -133,6 +149,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 #cardPin, #cardGreens { font-size: 17px; line-height: 1.3; color: var(--mint); }
 #cardPin { margin-top: 6px; }
 #cardTap { margin-top: 12px; font-size: 15px; }
+
+/* The Green Light pick, before the first putt */
+#pickCard {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: 290px; padding: 16px 14px 18px; text-align: center; line-height: 1.15; pointer-events: auto;
+  background: var(--deep); border: 3px solid #fff; border-radius: 22px; box-shadow: 0 12px 30px rgba(4, 34, 26, .5);
+}
+#pickCard div { font-size: 28px; color: var(--sun); }
+#pickCard p { margin: 4px 0 0; font-size: 17px; }
+#pickCard .go { margin-top: 13px; font-size: 23px; }
+/* The Mulligan button on the result of a hole */
+#redoEnd { position: absolute; left: 50%; margin-left: -110px; width: 220px; text-align: center; font-size: 16px; text-shadow: 0 2px 4px rgba(4, 34, 26, .9); }
+#redoEnd .go { pointer-events: auto; margin-bottom: 12px; text-shadow: none; }
 
 /* Title, end and leaderboard screens */
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; touch-action: pan-y; }
@@ -203,8 +231,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 #nameHelp { font-size: 14px; min-height: 20px; margin: 0 0 12px; color: var(--muted); }
 @media (max-height: 700px) { .screen h1 { padding-top: calc(20px + var(--top)); } }
 @media (max-width: 340px), (max-height: 570px) { .chip { padding-left: 8px; padding-right: 8px; } .chip small { font-size: 13px; } #parLine { font-size: 12px; gap: 4px; } #parText { font-size: 17px; } }
-@media (max-height: 620px) { #holeCard { padding: 10px 14px; } #cardPar { font-size: 72px; } #cardTap { margin-top: 6px; } }
-@media (prefers-reduced-motion: reduce) { #mult.pop, #toPar.pop { animation: none; } #heatFill { transition: none; } }
+@media (max-width: 350px) { #tray.redo #toast { font-size: 12px; } #tray.redo #toast b { font-size: 13px; } #tray.redo #badges { gap: 2px; } #tray.redo .badge { font-size: 10px; padding: 4px 2px 5px; } }
+@media (max-height: 620px) { #holeCard { padding: 10px 14px; } #cardPar { font-size: 72px; } #cardTap { margin-top: 6px; } #pickCard { top: 41%; padding: 10px 14px 12px; } #pickCard .go { margin-top: 8px; } #redoHint { display: none; } #redoEnd .go { margin-bottom: 0; } }
+@media (prefers-reduced-motion: reduce) { #mult.pop, #toPar.pop, #toast.pop { animation: none; } #heatFill { transition: none; } }
 </style>
 </head>
 <body>
@@ -232,8 +261,23 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       <div id="cardGreens"></div>
       <div id="cardTap">Tap to start</div>
     </div>
+    <div id="pickCard" role="group" aria-label="Green Light" hidden>
+      <div>Green Light</div>
+      <p>You got to the green fast! Pick help for this putt.</p>
+      <button id="pickSlow" class="go" type="button">Slow meter<small>The power bar moves slower</small></button>
+      <button id="pickLine" class="go" type="button">Show line<small>Dots show the way to the cup</small></button>
+    </div>
+    <div id="redoEnd" hidden>
+      <button id="redoEndBtn" class="go" type="button">Redo shot<small id="redoEndLeft">1 Mulligan left</small></button>
+      <span id="redoHint">Or tap to go on</span>
+    </div>
     <button id="viewBtn" class="round" type="button" aria-label="See the whole hole"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21V3l9 4-9 4"/><path d="M4 21h13"/></svg></button>
     <div id="hudBottom">
+      <div id="tray">
+        <div id="badges"></div>
+        <button id="redoBtn" type="button" hidden>Redo shot<small id="redoLeft">1 left</small></button>
+        <div id="toast" role="status" hidden></div>
+      </div>
       <div id="clubRow">
         <button id="longer" type="button" aria-label="Longer club"><svg viewBox="0 0 24 24" fill="none" stroke="#12352a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div><div id="club">Driver</div><div id="clubYards">250 yd</div></div>
@@ -405,6 +449,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     cup: 0.105, cupSpeed: 1.5       // a ball drops if it is this close and this slow
   };
   const ramp = (pair, i) => mix(pair[0], pair[1], i / 17);
+
+  // Power-ups. Good golf earns them. All the numbers are here.
+  const POWERS = {
+    steadyAim: 0.7,                // Steady Hands: speed of the aim line, 1 is normal
+    slowMeter: 0.7,                // Hot Putter and Green Light: speed of the power meter on putts. Never counted twice.
+    kickFeet: 10, kickCup: 1.5,    // Kick In: how close the shot must stop, and how wide the cup gets
+    mostMulligans: 2,
+    calmWind: 0.5, eagleWind: 0,   // Calm Air: the share of the wind that is left after a birdie, and after an eagle
+    zoneHoles: 3, zoneMiss: 0.7    // In the Zone: holes in a row to earn it, and how much of a tap error counts
+  };
 
   // ---- seeded random numbers. The seed lives in a plain object. ----
   function rand(box) {
@@ -641,11 +695,23 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     return {
       seed, rng: seed ^ 0x5bd1e995, hole: 0, strokes: 0, score: 0, heat: 0,
       ball: { x: 0, y: 0 }, holeDone: false, over: false, card: [],
-      time: 0, holeTime: 0, pace: 0, smart: 0, planGot: 0, planMax: 0, log: newLog(),
+      time: 0, holeTime: 0, pace: 0, smart: 0, planGot: 0, planMax: 0, log: newLog(), pow: newPowers(), undo: null,
       stats: { fairways: 0, fairwaysOf: 0, greens: 0, putts: 0, penalties: 0, drive: 0, putt: 0 }
     };
   }
   function newLog() { return { got: 0, max: 0, putts: 0, fairway: false, green: false, clean: true }; }
+  // Every power-up the player holds. off is only for tests: nothing is earned while it is true.
+  function newPowers() {
+    return {
+      off: false,
+      steady: false, kick: false, light: null,             // for the next shot. light is null, "pick", "slow" or "line"
+      soft: false, mulligans: 0,                           // saved until they are used
+      hot: false, wind: 1, zone: false,                    // for this whole hole
+      next: { hot: false, wind: 1, zone: false },          // waiting for the next hole
+      good: 0, wasOver: false, lostHeat: 0,                // holes in a row at par or better, was the last hole over par, streak before it last broke
+      putts: 0, up: false                                  // strokes from the green on this hole, and did the last shot come onto it from outside
+    };
+  }
   // The caller owns the clock. It adds the seconds the player spent choosing and tapping.
   function addTime(s, seconds) {
     if (s.over || s.holeDone || !(seconds > 0)) return;
@@ -666,7 +732,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   }
   // The wind can swell and drop while you aim. t is in seconds.
   const gustAt = (s, t) => s.hole < TUNE.gustFrom ? 1 : 1 + TUNE.gust * (0.65 * Math.sin(t * 0.9) + 0.35 * Math.sin(t * 2.1 + 1));
-  const getHole = s => course(s.seed)[Math.min(s.hole, 17)];
+  // Calm Air gives back the same hole with less wind, so every rule and drawing sees the same wind.
+  let calmFrom = null, calmHole = null;
+  function getHole(s) {
+    const h = course(s.seed)[Math.min(s.hole, 17)], share = s.pow.wind;
+    if (share === 1) return h;
+    if (calmFrom !== h || calmHole.wind !== h.wind * share) { calmFrom = h; calmHole = { ...h, wind: h.wind * share }; }
+    return calmHole;
+  }
   const multOf = heat => Math.min(TUNE.maxMult, 1 + Math.floor(heat / TUNE.heatPerLevel));
   const maxHeat = TUNE.heatPerLevel * (TUNE.maxMult - 1);
 
@@ -707,10 +780,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 
   // Everything about the shot the player is about to hit.
   // want.pick is a place in the bag and want.target is where the player wants to finish. Both can be left out.
+  // want.easyLie is Soft Hands: tall grass and sand play like the fairway.
   function planShot(h, ball, want = {}) {
-    const toPin = dist(ball, h.pin), lie = terrain(h, ball.x, ball.y), gust = want.gust || 1;
+    const toPin = dist(ball, h.pin), ground = terrain(h, ball.x, ball.y), gust = want.gust || 1;
+    const easyLie = !!want.easyLie && (ground === "rough" || ground === "sand"), lie = easyLie ? "fairway" : ground, plug = !!ball.plug && !easyLie;
     const onTee = Math.hypot(ball.x, ball.y) < 5, clubs = clubsFor(lie, onTee);
-    const reach = i => BAG[i].yd * lieShare(BAG[i], lie, ball.plug), pinPlays = weather(h, ball, h.pin, gust).plays;
+    const reach = i => BAG[i].yd * lieShare(BAG[i], lie, plug), pinPlays = weather(h, ball, h.pin, gust).plays;
     const smallest = need => clubs.filter(i => i !== PUTTER && reach(i) >= need).pop();
     let pick = want.pick, target = want.target || h.pin;
     if (!clubs.includes(pick)) {
@@ -727,7 +802,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     const quick = (sand ? TUNE.sandSpeed : lie === "rough" ? TUNE.roughSpeed : 1) * (putt ? 1 : 1 + TUNE.longClub * (club.yd - 65) / 185);
     const carry = Math.max(0.05, dist(ball, target)), air = weather(h, ball, target, gust);
     const shot = {
-      pick, clubs, club: club.name, putt, sand, lie, onTee, share: putt ? 1 : lieShare(club, lie, ball.plug), plug: !!ball.plug,
+      pick, clubs, club: club.name, putt, sand, lie, onTee, share: putt ? 1 : lieShare(club, lie, plug), plug, ground, easyLie,
       dist: toPin, carry, target: { x: target.x, y: target.y }, atPin: dist(target, h.pin) < 0.5, pinPlays, styles: ["Straight"], canSpin: !putt && !sand,
       ideal: air.ideal, push: air.push, climb: air.climb, drag: air.drag, up: air.up, plays: air.plays, soft: false,
       amp: putt ? TUNE.puttAmp : TUNE.amp,
@@ -746,7 +821,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       : ["Straight", "Draw", "Fade"].concat(pick > 2 && !onTee ? ["Punch"] : []);
     return shot;
   }
-  const nextShot = (s, want) => planShot(getHole(s), s.ball, want);
+  // The next shot of the round, with every power-up that helps it.
+  // cup is how wide the cup is and miss is how much of a tap error counts. 1 is normal.
+  function nextShot(s, want) {
+    const p = s.pow, shot = planShot(getHole(s), s.ball, { ...want, easyLie: p.soft });
+    if (p.steady) shot.period /= POWERS.steadyAim;
+    if (shot.putt && (p.hot || p.light === "slow")) shot.meterTime /= POWERS.slowMeter;
+    shot.cup = shot.putt && p.kick ? POWERS.kickCup : 1;
+    shot.miss = p.zone ? POWERS.zoneMiss : 1;
+    return shot;
+  }
   // What the top of the meter means with this way of hitting it.
   const fullOf = (shot, shape) => shot.full * (STYLE[shape].full || 1);
   const greenDrag = h => TUNE.drag.green * 10.5 / h.speed;             // fast greens slow the ball less
@@ -758,8 +842,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 
   // Roll the ball over the ground. Grass slows it, slopes push it, and the cup can catch it.
   // vx and vy are yards per second. Path points are one tick apart.
-  function rollBall(h, start, vx, vy, useCup) {
-    const T = TUNE.tick, pin = h.pin, path = [{ x: start.x, y: start.y }];
+  // cupSize is 1 for the normal cup, more for a wider one, and nothing for no cup.
+  function rollBall(h, start, vx, vy, cupSize) {
+    const cup = TUNE.cup * (cupSize || 0), T = TUNE.tick, pin = h.pin, path = [{ x: start.x, y: start.y }];
     const out = { path, holed: false, lip: false, near: { d: Infinity, side: 0, speed: 0 } };
     let x = start.x, y = start.y;
     for (let i = 0; i < 1000; i++) {
@@ -779,8 +864,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       const k = clamp(((pin.x - x) * sx + (pin.y - y) * sy) / len2, 0, 1), px = x + sx * k, py = y + sy * k;
       const d = Math.hypot(pin.x - px, pin.y - py), speed = Math.hypot(vx, vy);
       if (d < out.near.d) out.near = { d, side: ((x - pin.x) * sy - (y - pin.y) * sx) / Math.sqrt(len2), speed };
-      if (useCup && d < TUNE.cup && !out.lip && k < 1) {
-        const hot = TUNE.cupSpeed * (1 - 0.55 * (d / TUNE.cup) ** 2);
+      if (d < cup && !out.lip && k < 1) {
+        const hot = TUNE.cupSpeed * (1 - 0.55 * (d / cup) ** 2);
         if (speed <= hot) {
           out.holed = true;
           path.push({ x: pin.x, y: pin.y });
@@ -788,7 +873,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
         }
         if (speed <= hot * 2.2) {                       // too hot, so it spins off the edge
           out.lip = true;
-          const turn = (out.near.side >= 0 ? 1 : -1) * (0.35 + 0.6 * d / TUNE.cup), c = Math.cos(turn), n = Math.sin(turn);
+          const turn = (out.near.side >= 0 ? 1 : -1) * (0.35 + 0.6 * d / cup), c = Math.cos(turn), n = Math.sin(turn);
           [vx, vy] = [(vx * c + vy * n) * 0.7, (vy * c - vx * n) * 0.7];
         }
       }
@@ -800,7 +885,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   }
 
   // Send the ball. input is { aim, power, shape, spin }. Same inputs always give the same shot.
-  // opt: bounce is luck in yards, cup and trees turn those on.
+  // opt: bounce is luck in yards, cup is the size of the cup, trees turns those on.
   function send(h, from, shot, input, opt) {
     const heading = shot.ideal + input.aim;
     if (shot.putt) {
@@ -892,6 +977,64 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   const smartInputs = s => idealInputs(s, bestPlan(getHole(s), s.ball));
   // The right aim and power for one club, target, shape and spin. The ratings compare with this.
   const solveFor = (s, shot, shape, spin) => solve(getHole(s), s.ball, shot, shot.styles.includes(shape) ? shape : shot.styles[0], shot.canSpin ? spin : "Normal");
+
+  // Green Light: the path of the perfect putt, from the ball to the cup.
+  function puttLine(s) {
+    const h = getHole(s), shot = nextShot(s), f = send(h, s.ball, shot, solve(h, s.ball, shot, "Putt", "Normal"), { cup: 1 });
+    if (f.holed) return f.path;
+    const gaps = f.path.map(p => dist(p, h.pin));
+    return f.path.slice(0, gaps.indexOf(Math.min(...gaps)) + 1);
+  }
+  // The player's choice for Green Light. choice is "slow" or "line".
+  function pickLight(s, choice) {
+    if (s.pow.light !== "pick" || (choice !== "slow" && choice !== "line")) return false;
+    s.pow.light = choice;
+    return true;
+  }
+
+  // Mulligan: go back to just before the last shot. Time already spent stays spent.
+  const canRedo = s => !!(s.undo && s.undo.ok && s.undo.was.pow.mulligans > 0 && !s.over);
+  function redo(s) {
+    if (!canRedo(s)) return false;
+    Object.assign(s, s.undo.was, { time: s.time, holeTime: s.holeTime, undo: null });
+    s.pow.mulligans--;
+    return true;
+  }
+  function copyForUndo(s) {
+    const { undo, ...rest } = s;
+    return JSON.parse(JSON.stringify(rest));
+  }
+
+  // What did this shot earn? Gives a list of names. Runs at the very end of a hit.
+  // firstTimeOn is true when this shot reached the green in par minus 2 strokes or fewer.
+  function earnPowers(s, h, out, firstTimeOn) {
+    const p = s.pow, got = [], shot = out.shot, offGreen = shot.ground !== "green", stopped = out.terrain === "green", cameUp = p.up;
+    if (!offGreen) p.putts++;
+    if (out.gimme) p.putts++;
+    p.up = offGreen && stopped;
+    if (!s.holeDone) {
+      if (p.off) return got;
+      // The tee box counts as fairway for the lie, but a ball still on it is not a fairway hit.
+      if (shot.onTee && h.par > 3 && out.terrain === "fairway" && Math.hypot(out.land.x, out.land.y) >= 5) { p.steady = true; got.push("steady"); }
+      if (offGreen && stopped && dist(out.land, h.pin) * 3 < POWERS.kickFeet) { p.kick = true; got.push("kick"); }
+      if (firstTimeOn && stopped) { p.light = p.hot ? "line" : "pick"; got.push("light"); }
+      return got;
+    }
+    const last = s.card[s.card.length - 1], rel = last.strokes - last.par, wasOver = p.wasOver;
+    p.wasOver = last.picked || rel > 0;
+    p.good = p.wasOver ? 0 : p.good + 1;
+    if (p.off || last.picked || s.hole >= 17) return got;      // after hole 18 there is nothing left to help
+    if (out.holed && offGreen && p.mulligans < POWERS.mostMulligans) { p.mulligans++; got.push("mulligan"); }
+    if (p.putts === 1) { p.next.hot = true; got.push("hot"); }
+    if (!s.log.green && (out.gimme ? offGreen : !offGreen && cameUp) && !p.soft) { p.soft = true; got.push("soft"); }
+    if (rel < 0) {
+      p.next.wind = rel < -1 ? POWERS.eagleWind : POWERS.calmWind;
+      got.push(rel < -1 ? "still" : "calm");
+      if (wasOver && p.lostHeat > s.heat) { s.heat = p.lostHeat; got.push("bounce"); }
+    }
+    if (p.good >= POWERS.zoneHoles) { p.good = 0; p.next.zone = true; got.push("zone"); }
+    return got;
+  }
 
   // Yards to the front, middle and back of the green on a line from the ball.
   function greenYards(h, ball) {
@@ -1029,9 +1172,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   // aim is the angle off the line to the target. power is where the meter stopped, 0 to 1.
   function hit(s, input) {
     if (s.over || s.holeDone) return null;
-    const h = getHole(s), shot = nextShot(s, input), from = { ...s.ball };
+    const was = copyForUndo(s), h = getHole(s), shot = nextShot(s, input), from = { ...s.ball }, pow = s.pow;
     const shape = shot.styles.includes(input.shape) ? input.shape : shot.styles[0], spin = shot.canSpin && input.spin || "Normal";
     const right = solve(h, from, shot, shape, spin);
+    // In the Zone: only part of the tap error counts, for the flight and for the rating.
+    if (shot.miss < 1) input = { ...input, aim: right.aim + (input.aim - right.aim) * shot.miss, power: right.power + (input.power - right.power) * shot.miss };
+    // These help one shot only, and this is it.
+    pow.steady = pow.kick = false; pow.light = null;
+    if (shot.easyLie) pow.soft = false;
     const out = {
       shot, from, shape, spin, aim: input.aim, power: input.power,
       aimError: input.aim - right.aim, powerError: (input.power - right.power) * fullOf(shot, shape) / (shot.putt ? Math.max(1, shot.dist) : shot.carry),
@@ -1045,7 +1193,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     const luck = (rand(s) * 2 - 1) * Math.min(shot.carry * 0.1, TUNE.bounceBase + TUNE.bouncePart * shot.carry) * TUNE.spinBounce[spin]
       * (STYLE[shape].luck || 1) * (shot.lie === "rough" ? 1.8 : 1);
     const f = send(h, from, shot, { aim: input.aim, power: input.power, shape, spin },
-      { bounce: luck, cup: true, trees: true, powerMiss: Math.abs(out.powerError) });
+      { bounce: luck, cup: shot.cup, trees: true, powerMiss: Math.abs(out.powerError) });
     out.path = f.path; out.airPoints = f.airPoints; out.land = f.land;
     out.tree = !!f.tree; out.heavy = f.heavy; out.holed = f.holed; out.lip = !!f.lip;
     out.aimRating = rate(out.aimError, TUNE.aim);
@@ -1057,13 +1205,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     } else if (shot.putt) {
       out.missedPutt = true;
       out.niceLag = shot.dist > 6 && left < 1;
-      out.why = out.lip ? "Lip out!" : out.niceLag ? "Nice lag" : out.powerError < -0.06 && f.near.d > TUNE.cup && left <= f.near.d + 0.05 ? "Too soft"
-        : f.near.d <= TUNE.cup ? "Too hard" : f.near.side < 0 ? "Missed left" : "Missed right";
+      out.why = out.lip ? "Lip out!" : out.niceLag ? "Nice lag" : out.powerError < -0.06 && f.near.d > TUNE.cup * shot.cup && left <= f.near.d + 0.05 ? "Too soft"
+        : f.near.d <= TUNE.cup * shot.cup ? "Too hard" : f.near.side < 0 ? "Missed left" : "Missed right";
     } else out.chipIn = out.holed;
 
     out.terrain = out.holed ? "cup" : terrain(h, out.land.x, out.land.y);
     s.ball = { x: out.land.x, y: out.land.y };
-    if (out.terrain === "sand" && !shot.putt && !shot.sand && rand(s) < TUNE.plugged) out.plugged = s.ball.plug = true;
+    if (out.terrain === "sand" && !shot.putt && shot.ground !== "sand" && rand(s) < TUNE.plugged) out.plugged = s.ball.plug = true;
     if (shot.club === "Driver" && out.terrain !== "out" && out.terrain !== "water") stats.drive = Math.max(stats.drive, Math.round(dist(from, out.land)));
     if (out.terrain === "water") {
       out.hazard = "water"; s.strokes++;
@@ -1080,11 +1228,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 
     if (out.trouble) log.clean = false;
     if (shot.onTee && h.par > 3 && !out.trouble) log.fairway = true;
-    if (!log.green && (out.holed || out.terrain === "green") && s.strokes - (out.gimme ? 1 : 0) <= h.par - 2) log.green = true;
+    const firstTimeOn = !log.green && (out.holed || out.terrain === "green") && s.strokes - (out.gimme ? 1 : 0) <= h.par - 2;
+    if (firstTimeOn) log.green = true;
 
     // Streak, then points for both taps at the new multiplier. Trouble costs points.
     const before = multOf(s.heat), taps = [out.aimRating, out.powerRating], floor = n => Math.max(TUNE.lowest, n);
-    if (out.trouble || (out.missedPutt && !out.niceLag && !out.gimme) || taps.includes("Miss")) s.heat = 0;
+    if (out.trouble || (out.missedPutt && !out.niceLag && !out.gimme) || taps.includes("Miss")) { pow.lostHeat = s.heat || pow.lostHeat; s.heat = 0; }
     else if (!out.missedPutt) for (const t of taps) s.heat = Math.min(maxHeat, s.heat + (TUNE.heat[t] || 0));
     out.mult = multOf(s.heat);
     out.multUp = out.mult > before;
@@ -1118,18 +1267,23 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       s.score = floor(s.score + quiet + pace);
     }
     out.holeDone = s.holeDone;
+    out.earned = earnPowers(s, h, out, firstTimeOn);
+    // A Mulligan can undo any shot, but not one that finished the hole well.
+    s.undo = { was, ok: !s.holeDone || !done || !!(out.gimme && out.missedPutt) };
     return out;
   }
 
   // Move to the next hole, or end the round after hole 18.
   function advance(s) {
     if (!s.holeDone || s.over) return;
+    s.undo = null;
     if (s.hole >= 17) { s.over = true; return; }
     s.hole++;
     s.strokes = 0;
     s.ball = { x: 0, y: 0 };
     s.log = newLog(); s.holeTime = 0;
     s.holeDone = false;
+    Object.assign(s.pow, s.pow.next, { steady: false, kick: false, light: null, putts: 0, up: false, next: newPowers().next });
   }
 
   const strokesSoFar = s => s.card.reduce((n, c) => n + c.strokes, 0) + (s.holeDone || s.over ? 0 : s.strokes);
@@ -1146,7 +1300,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   }
 
   globalThis.TT = {
-    COURSES, TUNE, BAG, PUTTER, DEG, rand, clamp, dist, smooth, centerX, fairHalf, terrain, greenSlope, greenHeight, makeCourse, getHole, newRound,
+    COURSES, TUNE, POWERS, puttLine, pickLight, canRedo, redo, BAG, PUTTER, DEG, rand, clamp, dist, smooth, centerX, fairHalf, terrain, greenSlope, greenHeight, makeCourse, getHole, newRound,
     roomAt, onGreen, inBlobs, STYLE, TICK, fullOf, greenYards, carryOver, gustAt, addTime, dayId, daySeed,
     nextShot, idealInputs, smartInputs, solveFor, planCost, bestPlan, smartGrade, rate, hit, advance, multOf, maxHeat, strokesSoFar, relToPar, golfWords, sweepAt, meterAt
   };
@@ -1378,6 +1532,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     },
     perfect() { tone(1047, 0.16, { vol: 0.13 }); tone(1568, 0.28, { vol: 0.13, wait: 0.07 }); },
     streak(m) { [0, 4, 7].forEach((n, i) => tone(392 * 2 ** ((n + m * 2) / 12), 0.13, { type: "triangle", vol: 0.14, wait: 0.1 + i * 0.06 })); },
+    // A power-up is earned: a quick little sparkle going up.
+    earn() { [659, 988, 1319, 1976].forEach((f, i) => tone(f, 0.2 + i * 0.05, { type: i % 2 ? "sine" : "triangle", vol: 0.09, wait: 0.12 + i * 0.065 })); },
     // A few people clap. size 1 is short and light, for a birdie. size 2 is for better than that.
     clap(size = 1) {
       const n = size > 1 ? 36 : 20, span = size > 1 ? 1.6 : 0.95;
@@ -1425,6 +1581,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     aim: 0, meterStart: 0, shape: "Straight", spin: "Normal", hint: null, touch: null,
     shake: 0, flash: 0, kick: 0, shownScore: 0, hudScore: 0, lying: 0, ballHidden: false, down: false,
     trail: [], bits: [], pops: [], rings: [], banner: null,
+    line: null, toasts: [], toastLeft: 0, held: null, redoAt: 0, pickAt: 0,      // power-ups on screen
     menu: false, menuAt: 0, away: 0                      // away is all the time spent in the menu. The gusts skip it.
   };
 
@@ -1781,8 +1938,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   function circle(x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 7); ctx.fill(); }
 
   const ballSize = () => 5.5 + Math.min(4, cam.zoom * 0.04);
-  function drawPin(h, now) {
-    const p = toScreen(h.pin), cup = Math.max(cam.zoom > 14 ? ballSize() * 1.3 : 4, TT.TUNE.cup * cam.zoom);
+  function drawPin(h, now, wide = 1) {
+    const p = toScreen(h.pin), cup = Math.max(cam.zoom > 14 ? ballSize() * 1.3 : 4, TT.TUNE.cup * cam.zoom) * wide;
     circle(p.x, p.y, cup + 1.6, "rgba(255,255,255,.85)");
     circle(p.x, p.y, cup, "#0c2f23");
     circle(p.x + cup * 0.14, p.y + cup * 0.2, cup * 0.78, "#061a13");
@@ -1819,6 +1976,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   }
 
   // ---------- aiming ----------
+  // Green Light: dots along the path of the perfect putt.
+  function drawPuttLine(path) {
+    const gap = 11, dots = [];
+    let last = toScreen(path[0]), gone = 0;
+    for (const w of path) {
+      const p = toScreen(w), step = Math.hypot(p.x - last.x, p.y - last.y);
+      for (let d = gap - gone; d <= step; d += gap) dots.push({ x: last.x + (p.x - last.x) * d / step, y: last.y + (p.y - last.y) * d / step });
+      gone = (gone + step) % gap; last = p;
+    }
+    for (const d of dots) circle(d.x + 0.8, d.y + 1.2, 3.6, COLOR.shade);
+    for (const d of dots) circle(d.x, d.y, 2.7, "#7fe9ff");
+  }
   function drawMarker(shot, now) {
     const t = toScreen(shot.target), beat = calm || ui.touch ? 0 : Math.sin(now / 240) * 1.6, r = shot.putt ? 10 : 15;
     ctx.lineCap = "round";
@@ -1839,7 +2008,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(b.x, b.y, long, up - shot.amp, up + shot.amp); ctx.stroke();
     ctx.strokeStyle = COLOR.sun; ctx.lineWidth = 5; ctx.shadowColor = COLOR.sun; ctx.shadowBlur = 12;   // glow around the mark
-    ctx.beginPath(); ctx.arc(b.x, b.y, long, up - tick / 2, up + tick / 2); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.arc(b.x, b.y, long, up - tick / 2 / shot.miss, up + tick / 2 / shot.miss); ctx.stroke(); ctx.shadowBlur = 0;
     ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2.4;
     ctx.beginPath();
     for (let i = -Math.floor(shot.amp / tick + 0.01); i <= shot.amp / tick + 0.01; i++) {
@@ -1886,7 +2055,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       g.addColorStop(0, "#9fdc6c"); g.addColorStop(0.6, COLOR.sun); g.addColorStop(1, COLOR.flag);
       ctx.fillStyle = g; ctx.fillRect(x, y(level), wide, level * tall);
     }
-    const mark = shot.carry / full, sweet = shot.carry / full * TT.TUNE.power.great;
+    const mark = shot.carry / full, sweet = shot.carry / full * TT.TUNE.power.great / shot.miss;
     if (mark <= 1.02) {                                  // glow around the mark
       const g = ctx.createLinearGradient(0, y(mark + sweet * 1.6), 0, y(mark - sweet * 1.6));
       g.addColorStop(0, "rgba(255,210,62,0)"); g.addColorStop(0.5, "rgba(255,210,62,.95)"); g.addColorStop(1, "rgba(255,210,62,0)");
@@ -2045,10 +2214,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     }
     if (ui.banner) {
       const b = ui.banner; b.age += dt * ui.speed;
-      const t = b.age / b.life;
+      const t = b.age / b.life, ease = b.ease || b.life;  // ease keeps the fade quick when a banner stays up longer
       if (t >= 1) ui.banner = null;
       else {
-        const show = Math.min(1, t * 9, (1 - t) * 7), y = topY + (ballY - topY) * 0.42;
+        const show = Math.min(1, b.age / ease * 9, (b.life - b.age) / ease * 7), y = topY + (ballY - topY) * 0.42;
         word(b.text, W / 2, y, 54 * (calm ? 1 : 0.8 + 0.2 * show), b.color, show);
         (b.subs || []).forEach((s, i) => word(s, W / 2, y + 48 + i * 31, i ? 21 : 27, i ? COLOR.plus : "#fff", show));
       }
@@ -2061,8 +2230,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   const turnArrow = (id, angle) => { $(id).style.transform = "rotate(" + angle / TT.DEG + "deg)"; };
   function lieName(shot, h) {
     if (shot.plug) return "Buried in sand";
-    if (shot.sand) return dist(round.ball, h.pin) < 40 ? "Green side sand" : "Fairway sand";
-    return shot.onTee ? "On the tee" : { rough: "Tall grass", green: "On the green", fringe: "Fringe", firstcut: "First cut" }[shot.lie] || "Fairway";
+    if (shot.ground === "sand") return dist(round.ball, h.pin) < 40 ? "Green side sand" : "Fairway sand";
+    return shot.onTee ? "On the tee" : { rough: "Tall grass", green: "On the green", fringe: "Fringe", firstcut: "First cut" }[shot.ground] || "Fairway";
   }
   // The score to par counts finished holes only, so it never jumps in the middle of a hole.
   // A hole joins in when its result shows, not while the last putt is still rolling.
@@ -2109,7 +2278,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       put("windText", Math.round(h.wind * ui.gust) + " mph");
       put("hillText", !shot.up ? "Level" : Math.abs(shot.up) + " ft");
     }
-    $("windArrow").style.display = shot.putt ? "none" : "";
+    $("windArrow").style.display = shot.putt || !h.wind ? "none" : "";
     turnArrow("windArrow", h.windDir - shot.ideal);
     const up = Math.round(shot.up);
     $("hillArrow").style.display = up ? "" : "none";
@@ -2168,6 +2337,91 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     }
   }
 
+  // ---------- power-ups on screen. The rules for them are in TT. ----------
+  // What you did, the name, and what it does.
+  const EARNED = {
+    steady: ["Fairway hit!", "Steady Hands", "Slower aim on your next shot."],
+    light: ["On the green fast!", "Green Light", "Dots show the way to the cup."],
+    kick: ["So close!", "Kick In", "Bigger cup for your first putt."],
+    hot: ["Just one putt!", "Hot Putter", "Slower putt meter on the next hole."],
+    mulligan: ["It went in!", "Mulligan", "Saved. Redo any one shot."],
+    soft: ["Great save!", "Soft Hands", "Next sand or tall grass shot is easy."],
+    calm: ["Under par!", "Calm Air", "Half the wind on the next hole."],
+    still: ["Way under par!", "Calm Air", "No wind at all on the next hole."],
+    bounce: ["Nice comeback!", "Bounce Back", "You get your streak back."],
+    zone: ["3 good holes!", "In the Zone", "Misses count less on the next hole."],
+    undone: ["Mulligan used.", "Shot undone", "Hit it again."]               // not a power-up, but it uses the same spot
+  };
+  function clearToasts() { ui.toasts = []; ui.toastLeft = 0; $("toast").hidden = true; }
+  function sayEarned(list) {
+    // The pick card says it for Green Light, unless there is nothing to pick.
+    list = list.filter(id => id !== "light" || round.pow.light === "line");
+    if (!list.length) return;
+    ui.toasts.push(...list.map(id => [id, round.hole + 2])); sound.earn();
+    if (ui.toastLeft <= 0) nextToast();
+  }
+  function nextToast() {
+    const [id, hole] = ui.toasts.shift() || [], el = $("toast");
+    ui.toastLeft = id ? (ui.toasts.length ? 2300 : 3000) : 0;
+    el.hidden = !id;
+    if (!id) return;
+    const [did, name, does] = EARNED[id], b = document.createElement("b");
+    b.textContent = did + " " + name;
+    el.replaceChildren(b, does.replace("the next hole", "hole " + hole));
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  }
+  const canRedoNow = () => TT.canRedo(round) && (ui.phase === "holeEnd" || (!round.holeDone && ["rest", "pick", "aim", "power"].includes(ui.phase)));
+  // Yellow badges work right now. Badges with just a line around them are saved for later.
+  function updateTray() {
+    const p = ui.phase === "fly" ? ui.held : round.pow, redo = canRedoNow(), end = ui.phase === "holeEnd", list = [];
+    const add = (on, name, saved) => { if (on) list.push([name, saved]); };
+    add(p.steady, "Steady Hands"); add(p.kick, "Kick In"); add(p.light, "Green Light"); add(p.hot, "Hot Putter");
+    add(p.zone, "In the Zone"); add(p.wind < 1, "Calm Air"); add(p.soft, "Soft Hands", !(ui.shot && ui.shot.easyLie));
+    add(p.mulligans && !(redo && !end), "Mulligan x" + p.mulligans, true);
+    const key = JSON.stringify([list, redo, end, p.mulligans]);
+    if (key === ui.trayKey) return;
+    ui.trayKey = key;
+    const make = ([name, saved]) => {
+      const el = document.createElement("div"), cut = name.lastIndexOf(" ");
+      el.className = "badge" + (saved ? " saved" : "");
+      el.append(name.slice(0, cut), document.createElement("br"), name.slice(cut + 1));
+      return el;
+    };
+    const inRow = redo && !end, row = list.map(make);
+    if (!row.length && !inRow) { const note = document.createElement("div"); note.id = "trayNote"; note.textContent = "Good shots earn power-ups"; row.push(note); }
+    $("badges").replaceChildren(...row);
+    $("tray").className = (inRow ? "redo" : "") + (row.length > (inRow ? 3 : 5) ? " many" : "");
+    if (redo && ($("redoBtn").hidden && $("redoEnd").hidden || end)) ui.redoAt = performance.now();
+    $("redoBtn").hidden = !inRow; $("redoEnd").hidden = !(redo && end);
+    put("redoLeft", p.mulligans + " left"); put("redoEndLeft", p.mulligans + (p.mulligans > 1 ? " Mulligans left" : " Mulligan left"));
+  }
+  // A Mulligan: put the ball and the whole round back to just before the last shot.
+  function redoShot() {
+    const now = performance.now();                       // a tap meant for the shot or the menu must not land here
+    if (ui.menu || !canRedoNow() || now - ui.redoAt < (ui.phase === "holeEnd" ? 1000 : 500) || now - backAt < 400) return;
+    TT.redo(round);
+    ui.banner = null; ui.pops = []; clearToasts();
+    ui.shownScore = round.score;
+    backAt = performance.now();                          // and a quick second tap is not a shot
+    beginAim(false);
+    sound.click(); ui.toasts.push(["undone"]); nextToast();
+  }
+  // Green Light: the player picks one kind of help. No clock runs and no tap counts as a shot.
+  function startPick() {
+    $("holeCard").hidden = true; $("pickCard").hidden = false;
+    ui.gust = gustNow(); ui.pickAt = performance.now();
+    setPhase("pick", 0);
+    replan();
+    sound.earn();
+  }
+  function choose(what) {
+    if (ui.menu || ui.phase !== "pick" || performance.now() - ui.pickAt < 400 || performance.now() - backAt < 400) return;
+    TT.pickLight(round, what);
+    backAt = performance.now();
+    sound.click();
+    startAim();
+  }
+
   // ---------- flow of one shot ----------
   function setPhase(name, len) { ui.phase = name; ui.phaseStart = ui.clock; ui.phaseLen = len; }
 
@@ -2176,7 +2430,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   // Get the shot ready. A new hole shows its card first, then the line starts to swing.
   function beginAim(newHole) {
     const h = TT.getHole(round);
-    Object.assign(ui, { res: null, speed: 1, trail: [], ballHidden: false, down: false, spin: "Normal", moved: false, picked: false, view: false, touch: null, kick: 0 });
+    $("pickCard").hidden = true;
+    Object.assign(ui, { res: null, line: null, speed: 1, trail: [], ballHidden: false, down: false, spin: "Normal", moved: false, picked: false, view: false, touch: null, kick: 0 });
     ui.gust = gustNow();
     const first = TT.nextShot(round, { gust: ui.gust });
     ui.pick = first.pick; ui.target = { ...first.target }; ui.shape = first.styles[0];
@@ -2185,6 +2440,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       setPhase("intro", round.hole ? 1800 : 2600);
       replan();
     } else startAim();
+    updateTray();
     const goal = cameraFor(ui.shot, round.ball);
     if (newHole) {
       Object.assign(cam, goal);
@@ -2207,12 +2463,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 
   // The aim line starts to swing from a new random place. The club, mark, shape and spin stay as they are.
   function startAim() {
-    $("holeCard").hidden = true;
+    if (round.pow.light === "pick") return startPick();
+    $("holeCard").hidden = $("pickCard").hidden = true;
+    if (round.pow.light === "line" && !ui.line) ui.line = TT.puttLine(round);
     ui.gust = gustNow();
     ui.sweepStart = performance.now();
     ui.sweepPhase = Math.random() * TAU;
     setPhase("aim", 0);
     replan();
+    updateTray();
   }
 
   function lineAngle(time) { return TT.sweepAt(ui.shot, (time - ui.sweepStart) / 1000, ui.sweepPhase); }
@@ -2227,13 +2486,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   }
 
   function shoot(input) {
-    ui.lying = round.strokes;
+    ui.lying = round.strokes; ui.held = { ...round.pow };
     const r = ui.res = TT.hit(round, { ...input, pick: ui.pick, target: ui.target, gust: ui.gust, shape: ui.shape, spin: ui.spin });
     const rolls = r.path.length - r.airPoints, flown = dist(r.from, r.path[r.airPoints - 1]);
     ui.airTime = r.shot.putt ? 0 : r.tree ? Math.max(260, 380 + flown * 2.4) : 420 + flown * 3;
     ui.rollTime = r.shot.putt ? clamp(rolls * TT.TUNE.tick * 1000 / 2.1, 260, 2300) : clamp(rolls * TT.TUNE.tick * 1000 / 2.3, 0, 1000);
     setPhase("fly", ui.airTime + ui.rollTime);
-    updateHud();
+    updateHud(); updateTray();
     const club = r.shot.club;
     sound.swing(r.shot.putt ? "putt" : r.shot.sand ? "sand" : club === "Driver" ? "driver" : club.includes("Wood") ? "wood" : r.shot.soft || club.includes("Wedge") ? "wedge" : "iron", r.power);
     if (r.shot.putt) return;
@@ -2292,6 +2551,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     updateHeat();
     setPhase("rest", wait);
     showGolf();
+    if (!r.holeDone) sayEarned(r.earned);
+    updateTray();
   }
 
   function showHoleEnd() {
@@ -2308,10 +2569,17 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     }
     setPhase("holeEnd", good ? 1150 : 850);
     showGolf(true);
+    sayEarned(r.earned);
+    updateTray();
+    if (canRedoNow()) {                                  // time to choose the Mulligan. A tap on the course moves on.
+      ui.speed = 1; ui.banner.ease = ui.banner.life; ui.phaseLen = ui.banner.life = 6000;
+      const el = $("redoEnd"), room = $("hud").offsetHeight - $("hudBottom").offsetHeight - el.offsetHeight - 6;
+      el.style.top = Math.min(topY + (ballY - topY) * 0.42 + 48 + subs.length * 31, room) + "px";
+    }
   }
 
   function step() {
-    if (ui.screen !== "play" || ui.phase === "aim" || ui.phase === "power") return;
+    if (ui.screen !== "play" || ["aim", "power", "pick"].includes(ui.phase)) return;
     const gone = ui.clock - ui.phaseStart;
     if (ui.phase === "fly" && !ui.down && !ui.res.shot.putt && gone >= ui.airTime) touchDown();
     if (gone < ui.phaseLen) return;
@@ -2332,14 +2600,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   }
   function goHome() {
     round = TT.newRound(COURSE.seed);
-    ui.shot = ui.res = null; ui.view = false; ui.bits = []; ui.pops = []; ui.banner = null;
+    ui.shot = ui.res = ui.line = null; ui.view = false; clearToasts(); ui.bits = []; ui.pops = []; ui.banner = null;
     put("titleBest", comma(best)); put("nameBtn", myName || "Add name");
     show("title");
   }
   function startRound() {
     round = TT.newRound(COURSE.seed);
     round.day = TT.dayId(new Date());                    // which daily leaderboard the score goes to
-    ui.shownScore = ui.hudScore = 0; ui.bits = []; ui.pops = [];
+    ui.shownScore = ui.hudScore = 0; ui.bits = []; ui.pops = []; clearToasts();
     put("score", "0");
     show("play");
     beginAim(true);
@@ -2487,6 +2755,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       if (ui.clock - ui.phaseStart > TAP_GUARD) startAim();
       return;
     }
+    if (ui.phase === "pick") return;                     // only the two buttons work here
+    if (ui.phase === "holeEnd" && canRedoNow()) {        // done looking at the Mulligan button
+      if (performance.now() - ui.redoAt > 1000) ui.phaseLen = 0;
+      return;
+    }
     if (ui.phase !== "aim" && ui.phase !== "power") { ui.speed = 4; return; }       // fast forward
     if (ui.phase === "power") {
       const t = (time - ui.meterStart) / 1000;
@@ -2555,6 +2828,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   click("spinBtn", () => nextKnob("spin", ["Normal", "Back", "Run"]));
   click("longer", () => changeClub(-1));
   click("shorter", () => changeClub(1));
+  click("redoBtn", redoShot); click("redoEndBtn", redoShot);
+  click("pickSlow", () => choose("slow")); click("pickLine", () => choose("line"));
   click("viewBtn", () => { if (canPlan()) { ui.view = !ui.view; sound.click(); updateHud(); sharpen(cameraFor(ui.shot, round.ball)); } });
   for (const name of ["pointerdown", "pointerup", "touchend", "keydown"]) addEventListener(name, wakeAudio, { capture: true, passive: true });
   addEventListener("resize", resize);
@@ -2585,6 +2860,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     if (ui.menu) return;                                 // stopped: no clocks, no wind, no birds
     ui.clock += dt * ui.speed;
     step();
+    if (ui.toastLeft > 0 && (ui.toastLeft -= dt) <= 0) nextToast();
 
     const playing = ui.screen === "play", h = playing ? TT.getHole(round) : posterHole(), choosing = playing && (ui.phase === "aim" || ui.phase === "power");
     if (choosing && !document.hidden) TT.addTime(round, dt / 1000);       // the only time that counts for pace
@@ -2622,7 +2898,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     drawCourse(h, now, ball);
     const shot = (ui.res || ui).shot;                    // the shot in the air, or the one being planned
     if (playing && shot.putt) drawGreenGrid(h, now);
-    drawPin(h, now);
+    if (choosing && ui.line) drawPuttLine(ui.line);
+    drawPin(h, now, playing ? shot.cup : 1);
     if (!playing || !shot.putt) drawWind(h, dt);
     if (choosing) {
       const locked = ui.phase === "power", held = ui.touch && !ui.touch.drag;
@@ -2703,7 +2980,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     const r = saved && saved.round;
     goHome();
     if (r && saved.screen !== "title" && r.seed === COURSE.seed && r.day && r.ball && Array.isArray(r.card) && r.stats) {
-      round = r;
+      round = r.pow ? r : { ...TT.newRound(COURSE.seed), ...r };
       ui.shownScore = ui.hudScore = round.score;
       put("score", comma(round.score));
       if (round.holeDone) TT.advance(round);
