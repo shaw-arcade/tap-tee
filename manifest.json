@@ -1,7 +1,7 @@
 {
   "name": "Tap Tee",
   "short_name": "Tap Tee",
-  "description": "A quick one-thumb golf game. Same 18 holes for everyone each day. High score wins.",
+  "description": "A quick one-thumb golf game. Same 18 holes every time. High score wins.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
