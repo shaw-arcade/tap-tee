@@ -139,8 +139,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 .go:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--sunDark); }
 .go small { display: block; font: 600 14px/1.2 system-ui, -apple-system, sans-serif; margin-top: 3px; }
 .plain { width: 100%; min-height: 52px; border-radius: 16px; font-size: 20px; background: var(--soft); margin-top: 13px; }
-.links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-.links button { min-height: 48px; background: none; font-size: 16px; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; }
+.links button { min-height: 48px; background: none; font-size: 16px; padding: 0 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .arcade { display: block; min-height: 44px; line-height: 44px; text-align: center; font-size: 14px; color: var(--muted); text-decoration: underline; }
 
 /* The card at the start of each hole. Taps go through it. */
@@ -155,6 +155,20 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 #cardPin, #cardGreens { font-size: 17px; line-height: 1.3; color: var(--mint); }
 #cardPin { margin-top: 6px; }
 #cardTap { margin-top: 12px; font-size: 15px; }
+#cardRace { margin-top: 8px; font-size: 18px; color: var(--sun); }
+
+/* The first-round guide covers the bottom bar, so the course above it stays clear. */
+#guide { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 14px 16px calc(12px + var(--bottom)); border-radius: 18px 18px 0 0; border-top: 3px solid var(--sun); background: var(--deep); pointer-events: auto; }
+#guideTitle { font-size: 25px; line-height: 1.1; color: var(--sun); }
+#guideText { margin-top: 5px; font-size: 17px; line-height: 1.22; }
+#guideDots { display: flex; justify-content: center; gap: 7px; margin: auto 0; }
+#guideDots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .25); }
+#guideDots i.on { background: var(--sun); }
+#guide .pair { grid-template-columns: 1fr 2fr; }
+#guide .go { min-height: 50px; font-size: 22px; }
+#guide .plain { min-height: 50px; margin-top: 0; background: rgba(255, 255, 255, .12); color: #fff; }
+#sky.look .chip:not(:nth-child(2)) { outline: 3px solid var(--sun); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 /* The Green Light pick, after its button is tapped */
 #pickCard .go { padding-left: 4px; padding-right: 4px; }
@@ -183,7 +197,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 .how { list-style: none; margin: 10px 0 14px; padding: 0; font-size: 16px; line-height: 1.3; }
 .how li { padding: 3px 0; }
 #endScreen { justify-content: flex-end; background: linear-gradient(rgba(8, 44, 32, 0), rgba(8, 44, 32, .55)); }
-#endScreen .sheet { padding-top: 16px; }
+#endScreen .sheet { padding-top: 16px; margin-top: auto; }
 .sheet h2 { margin: 0; font: 400 22px/1.1 var(--big); }
 .headline { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
 #finalScore { font: 400 56px/1 var(--big); font-variant-numeric: tabular-nums; }
@@ -191,6 +205,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 #endBest { font-size: 15px; color: var(--muted); }
 #newBest { display: inline-block; background: var(--flag); color: #fff; font: 400 17px/1 var(--big); padding: 6px 10px; border-radius: 8px; }
 #rank { font: 400 18px/1.2 var(--big); margin-top: 6px; }
+#raceLine { font: 400 17px/1.2 var(--big); margin-top: 5px; }
+#endGo { grid-template-columns: 2fr 1fr; }
+#shareBtn { background: var(--soft); box-shadow: 0 5px 0 #a9c9b4; font-size: 21px; }
+#shareBtn:active { box-shadow: 0 1px 0 #a9c9b4; }
 .bonus { margin: 8px 0; padding: 0; list-style: none; font-size: 16px; }
 .bonus li { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid #dbe7d8; }
 .bonus b { font: 400 17px/1.3 var(--big); }
@@ -207,9 +225,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 8px; margin: 8px 0 12px; font-size: 13px; color: var(--muted); }
 .stats b { display: block; font: 400 17px/1.15 var(--big); color: var(--ink); }
 
-#boardScreen { background: #0f4430; justify-content: flex-start; padding: calc(18px + var(--top)) 14px calc(12px + var(--bottom)); color: #fff; z-index: 2; }
-#boardScreen h2 { margin: 0; font: 400 32px/1 var(--big); }
-#boardNote { color: var(--mint); font-size: 15px; margin: 6px 0 10px; min-height: 21px; }
+#boardScreen, #statsScreen { background: #0f4430; justify-content: flex-start; padding: calc(18px + var(--top)) 14px calc(12px + var(--bottom)); color: #fff; z-index: 2; }
+#boardScreen h2, #statsScreen h2 { margin: 0; font: 400 32px/1 var(--big); }
+#boardNote, #statsNote { color: var(--mint); font-size: 15px; margin: 6px 0 10px; min-height: 21px; }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .tabs button { min-height: 48px; border-radius: 14px; font-size: 18px; background: rgba(255, 255, 255, .12); color: #fff; }
 .tabs button[aria-pressed="true"] { background: var(--sun); color: var(--ink); }
@@ -226,17 +244,25 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 #rows tr.me td { background: #fff0b8; }
 #rows p { margin: 0; padding: 28px 20px; text-align: center; }
 
+#statsBody { flex: 1; min-height: 0; overflow-y: auto; margin: 0 0 12px; padding: 6px 14px 14px; background: #fff; color: var(--ink); border-radius: 14px; touch-action: pan-y; }
+#statsBody p { margin: 0; padding: 22px 6px; text-align: center; }
+#statsBody .bonus { margin: 0; font-size: 16px; }
+#statsBody .bonus li:first-child { border-top: 0; }
+#statsBody h3 { margin: 10px 0 6px; font: 400 17px/1.2 var(--big); }
+
 /* The menu hides the whole course, so nobody can study the shot while the game is stopped. */
 #menuScreen { background: #0f4430; justify-content: flex-start; padding: calc(18px + var(--top)) 24px calc(18px + var(--bottom)); color: #fff; text-align: center; z-index: 2; outline: none; }
 #menuMain, #menuAsk { margin: auto 0; }
-#menuHelp { flex: 1; min-height: 0; margin: 0 -10px; display: flex; flex-direction: column; text-align: left; }
-#menuHelp h2 { font-size: 30px; text-align: center; }
+#menuHelp, #menuGuide { flex: 1; min-height: 0; margin: 0 -10px; display: flex; flex-direction: column; text-align: left; }
+#menuHelp h2, #menuGuide h2 { font-size: 30px; text-align: center; }
 #menuHelp p { margin: 5px 0 8px; font-size: 15px; text-align: center; }
-#helpList { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; margin: 0 -8px 12px; padding: 0 8px; list-style: none; font-size: 15px; line-height: 1.3; }
-#helpList li { padding: 6px 0; border-top: 1px solid var(--line); }
-#helpList b { margin-right: 4px; font: 400 17px/1 var(--big); color: var(--sun); }
+#helpList, #guideList { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; margin: 0 -8px 12px; padding: 0 8px; list-style: none; font-size: 15px; line-height: 1.3; }
+#helpList li, #guideList li { padding: 6px 0; border-top: 1px solid var(--line); }
+#helpList b, #guideList b { margin-right: 4px; font: 400 17px/1 var(--big); color: var(--sun); }
 #menuScreen h2 { margin: 0; font: 400 40px/1.05 var(--big); }
 #menuScreen p { margin: 8px 0 22px; font: 400 21px/1.25 var(--big); color: var(--sun); }
+#menuScreen #menuRace { margin: -16px 0 18px; font-size: 17px; color: var(--mint); }
+#guideList { margin-top: 10px; font-size: 16px; }
 #menuScreen .arcade { margin-top: 14px; color: var(--mint); }
 
 #nameBox { position: absolute; inset: 0; background: rgba(6, 36, 27, .72); display: grid; place-items: center; padding: 20px; z-index: 3; }
@@ -247,7 +273,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 @media (max-height: 700px) { .screen h1 { padding-top: calc(20px + var(--top)); } }
 @media (max-width: 340px), (max-height: 570px) { .chip { padding-left: 8px; padding-right: 8px; } .chip small { font-size: 13px; } #parLine { font-size: 12px; gap: 4px; } #parText { font-size: 17px; } }
 @media (max-width: 350px) { #bonusNote { padding: 4px 8px 5px; font-size: 14px; } #bonusNote b { font-size: 13px; } #powGrid { gap: 4px; } .pow { font-size: 12px; } #yards { font-size: 15px; } #plays { font-size: 18px; } #plays.bad { font-size: 14px; } #lie { font-size: 12px; } }
-@media (max-height: 620px) { #bonusNote:not(.wide) { max-width: 112px; padding: 4px 8px 5px; font-size: 14px; } #bonusNote:not(.wide) b { font-size: 13px; } #bonusNote:not(.wide) span { white-space: normal; } #holeCard { top: 46.5%; padding: 6px 14px; } #cardPar { font-size: 62px; } #cardTap { margin-top: 6px; } #pickCard { top: 39%; padding: 8px 14px 12px; } #pickCard .go { min-height: 50px; margin-top: 7px; } #redoHint { display: none; } #redoEnd .go { margin-bottom: 0; } }
+@media (max-height: 620px) { #bonusNote:not(.wide) { max-width: 112px; padding: 4px 8px 5px; font-size: 14px; } #bonusNote:not(.wide) b { font-size: 13px; } #bonusNote:not(.wide) span { white-space: normal; } #holeCard { top: 45%; padding: 6px 14px; } #cardPar { font-size: 44px; } #endScreen .sheet { padding-top: 10px; } #finalScore { font-size: 44px; } #endScreen .bonus { margin: 5px 0; } #endScreen .stats { margin: 5px 0 8px; } #cardTap { margin-top: 6px; } #cardRace { margin-top: 4px; font-size: 16px; } #pickCard { top: 39%; padding: 8px 14px 12px; } #pickCard .go { min-height: 50px; margin-top: 7px; } #redoHint { display: none; } #redoEnd .go { margin-bottom: 0; } }
 @media (prefers-reduced-motion: reduce) { #mult.pop, #toPar.pop, #bonusNote.pop, .pow.new { animation: none; } #heatFill { transition: none; } }
 </style>
 </head>
@@ -274,6 +300,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       <div id="cardYards">335 yards</div>
       <div id="cardPin">Middle pin</div>
       <div id="cardGreens"></div>
+      <div id="cardRace" hidden></div>
       <div id="cardTap">Tap to start</div>
     </div>
     <div id="pickCard" role="group" aria-label="Green Light" hidden>
@@ -299,6 +326,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
         <button id="shorter" type="button" aria-label="Shorter club"><svg viewBox="0 0 24 24" fill="none" stroke="#12352a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div id="info"><div id="yards">0 yd</div><div id="plays">Plays 0</div><div id="lie"><span id="lieText">On the tee</span><span id="lieLeft"></span></div></div>
+      <div id="guide" role="group" aria-label="How to play" hidden>
+        <div id="guideTitle"></div>
+        <div id="guideText" aria-live="polite"></div>
+        <div id="guideDots"></div>
+        <div class="pair"><button id="guideSkip" class="plain" type="button">Skip</button><button id="guideNext" class="go" type="button">Next</button></div>
+      </div>
     </div>
   </div>
 
@@ -306,9 +339,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     <div id="menuMain">
       <h2>Paused</h2>
       <p id="menuHole">Hole 1, par 4</p>
+      <p id="menuRace" hidden></p>
       <button id="resumeBtn" class="go" type="button">Resume</button>
-      <button id="restartBtn" class="plain" type="button">Restart round</button>
-      <button id="leaveBtn" class="plain" type="button">Home</button>
+      <div class="pair"><button id="guideBtn" class="plain" type="button">How to play</button><button id="statsBtn3" class="plain" type="button">Stats</button></div>
+      <div class="pair"><button id="restartBtn" class="plain" type="button">Restart round</button><button id="leaveBtn" class="plain" type="button">Home</button></div>
       <button id="soundBtn3" class="plain" type="button">Sound on</button>
       <a class="arcade" id="menuArcade" href="https://shaw-arcade.github.io/">More games in the Arcade</a>
     </div>
@@ -317,6 +351,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       <p id="helpHold"></p>
       <ul id="helpList"></ul>
       <button id="helpClose" class="go" type="button">Back to the game</button>
+    </div>
+    <div id="menuGuide" hidden>
+      <h2>How to play</h2>
+      <ul id="guideList"></ul>
+      <button id="guideClose" class="go" type="button">Back to the game</button>
     </div>
     <div id="menuAsk" hidden>
       <h2>Leave this round?</h2>
@@ -338,6 +377,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       <button id="playBtn" class="go" type="button">Play<small>18 holes, par 72. Same course every time.</small></button>
       <div class="links">
         <button id="boardBtn" type="button">Leaders</button>
+        <button id="statsBtn" type="button">Stats</button>
         <button id="nameBtn" type="button">Add name</button>
         <button id="soundBtn" type="button">Sound on</button>
       </div>
@@ -352,16 +392,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
         <div><div id="newBest">New best!</div><div id="endGolf"></div><div id="endBest"></div></div>
       </div>
       <div id="rank" hidden></div>
+      <div id="raceLine" hidden></div>
       <ul class="bonus">
         <li><span id="smartLine"></span><b id="smartGrade"></b></li>
         <li><span id="paceLine"></span><b id="timeText"></b></li>
       </ul>
       <div class="card" id="card"></div>
       <div class="stats" id="stats"></div>
-      <button id="againBtn" class="go" type="button">PLAY AGAIN</button>
+      <div class="pair" id="endGo"><button id="againBtn" class="go" type="button">PLAY AGAIN</button><button id="shareBtn" class="go" type="button">Share</button></div>
       <div class="links">
         <button id="homeBtn" type="button">Home</button>
         <button id="boardBtn2" type="button">Leaders</button>
+        <button id="statsBtn2" type="button">Stats</button>
         <button id="soundBtn2" type="button">Sound on</button>
       </div>
     </div>
@@ -373,6 +415,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     <div class="tabs"><button id="tabToday" type="button" aria-pressed="true">Today</button><button id="tabAll" type="button" aria-pressed="false">All time</button></div>
     <div id="rows"></div>
     <button id="boardBack" class="go" type="button">Back</button>
+  </div>
+
+  <div id="statsScreen" class="screen" hidden>
+    <h2>Your stats</h2>
+    <div id="statsNote">Finished 18-hole rounds on this phone</div>
+    <div id="statsBody"></div>
+    <button id="statsBack" class="go" type="button">Back</button>
   </div>
 
   <div id="nameBox" hidden>
@@ -1392,6 +1441,37 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   const cleanName = v => String(v == null ? "" : v).replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim().slice(0, 12);
   let myName = cleanName(load("taptee.name"));
 
+  // ---------- rounds over time. Kept on this phone, for each course. Only finished 18-hole rounds count. ----------
+  // low is the round with the fewest shots, hole by hole. It is the one to race. holes is the best ever on each hole.
+  const BOOK_KEY = "taptee.book." + COURSE.id, sumOf = list => list.reduce((n, v) => n + v, 0);
+  const whole18 = list => Array.isArray(list) && list.length === 18 && list.every(n => Number.isInteger(n) && n > 0) ? list : null;
+  let bookNow = null;                                    // used when storage is blocked
+  function readBook() {
+    let b = null, n = {};
+    try { b = JSON.parse(load(BOOK_KEY)); } catch (e) {}
+    b = b || bookNow || {};
+    for (const k of ["rounds", "shots", "fairways", "fairwaysOf", "greens", "putts", "powers"]) n[k] = Math.max(0, num(b[k]));
+    return { ...n, low: whole18(b.low), holes: whole18(b.holes) };
+  }
+  // Add a finished round. Gives its shots against the best round before it, or null when there was none.
+  function addToBook(r) {
+    const card = r.card.map(c => c.strokes), total = sumOf(card), b = readBook(), was = b.low && sumOf(b.low), s = r.stats;
+    if (!whole18(card)) return null;
+    b.rounds++; b.shots += total; b.powers += num(r.powers);
+    for (const k of ["fairways", "fairwaysOf", "greens", "putts"]) b[k] += num(s[k]);
+    if (!b.low || total < was) b.low = card;
+    b.holes = card.map((n, i) => b.holes ? Math.min(n, b.holes[i]) : n);
+    bookNow = b; save(BOOK_KEY, JSON.stringify(b));
+    return was ? total - was : null;
+  }
+  // How the round stands against the best one after the holes that are done. "" when there is nothing to race.
+  function raceWords() {
+    const low = readBook().low, n = round.card.length;
+    if (!low || !n) return "";
+    const gap = sumOf(round.card.map(c => c.strokes)) - sumOf(low.slice(0, n));
+    return gap ? shots(Math.abs(gap)) + (gap < 0 ? " ahead of" : " behind") + " your best" : "Level with your best";
+  }
+
   // ---------- leaderboard. Uses the score service if LB_URL is set, else this phone. ----------
   const LB = {
     mine: [],                                            // this phone's own rounds
@@ -1572,6 +1652,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     miss() { tone(300, 0.18, { type: "triangle", vol: 0.13, to: 190 }); },
     groan() { for (const [f, w] of [[196, 0], [233, 0.04], [165, 0.02]]) tone(f, 0.75, { type: "triangle", vol: 0.07, to: f * 0.72, soft: 0.12, wait: w }); },
     lock() { tone(880, 0.05, { type: "triangle", vol: 0.14 }); },
+    ping() { tone(1319, 0.05, { type: "triangle", vol: 0.12 }); tone(1976, 0.16, { vol: 0.08, wait: 0.035 }); },     // one tap was perfect
     click() { tone(620, 0.035, { type: "triangle", vol: 0.1 }); },
     tree() {
       tone(520, 0.06, { type: "triangle", vol: 0.2, to: 380 }); tone(830, 0.04, { vol: 0.09 }); noise(0.03, 1500, 0.2, { q: 2 });     // a knock on wood
@@ -1625,6 +1706,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   document.addEventListener("visibilitychange", () => {
     if (audio) try { quiet(document.hidden ? audio.suspend() : audio.resume()); } catch (e) {}
   });
+  // A light buzz, on phones that let a web page do it. iPhones do not.
+  const buzz = beats => { if (!calm && navigator.vibrate && (navigator.userActivation || {}).hasBeenActive !== false) try { navigator.vibrate(beats); } catch (e) {} };
   let nextBird = 4000;
 
   // ---------- game screen state ----------
@@ -1638,6 +1721,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     shake: 0, flash: 0, kick: 0, shownScore: 0, hudScore: 0, lying: 0, ballHidden: false, down: false, cupCam: false, cupPlan: null, endNote: null,
     trail: [], bits: [], pops: [], rings: [], banner: null,
     line: null, noteLeft: 0, before: null, redoAt: 0, pickAt: 0,         // power-ups on screen
+    slow: null, hush: 0, sparkAt: 0,                     // slow motion near the cup, how dark the sides are, the next spark behind the ball
+    guide: 0, guideAt: 0, guideShot: null,               // the first-round guide
     menu: false, menuAt: 0, away: 0                      // away is all the time spent in the menu. The gusts skip it.
   };
 
@@ -2078,6 +2163,63 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   }
 
   // ---------- aiming ----------
+  // The ribbon behind the ball. It is kept in yards, so it stays put when the camera moves.
+  // A thin line shows the whole flight and a bright tail follows the ball. A perfect shot is gold.
+  function drawTrail(flying) {
+    const hot = ui.res.perfect, now = ui.clock, dim = flying ? 1 : 0.4;
+    if (ui.trail.length < 2) return;
+    const at = ui.trail.map(p => { const q = toScreen(p); return { x: q.x, y: q.y - p.lift * 16, age: now - p.t }; });
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.strokeStyle = hot ? COLOR.sun : "#fff"; ctx.globalAlpha = 0.3 * dim; ctx.lineWidth = 2;
+    ctx.beginPath(); at.forEach(p => ctx.lineTo(p.x, p.y)); ctx.stroke();
+    const tail = at.filter(p => p.age < 560).slice(-60);
+    for (let i = 1; i < tail.length; i++) {
+      const a = tail[i - 1], b = tail[i], k = i / tail.length;
+      ctx.strokeStyle = hot ? COLOR.sun : "#fff"; ctx.globalAlpha = k * (hot ? 0.85 : 0.55) * dim; ctx.lineWidth = 1 + k * (hot ? 10 : 7);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      if (!hot || k < 0.4) continue;                     // a white core down the middle of the gold
+      ctx.strokeStyle = "#fff"; ctx.globalAlpha = k * 0.8 * dim; ctx.lineWidth = 1 + k * 3;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // Slow motion: the sides go dark, so the eye goes to the cup.
+  function drawHush(p) {
+    const g = ctx.createRadialGradient(p.x, p.y, 60, p.x, p.y, Math.hypot(W, H) * 0.62);
+    g.addColorStop(0, "rgba(4,30,22,0)"); g.addColorStop(1, "rgba(4,30,22," + ui.hush * 0.72 + ")");
+    ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, H + 20);
+  }
+
+  // ---------- the guide, on the course ----------
+  // It shows the real first shot: the mark is dragged, the line is stopped, the bar is stopped.
+  function drawFinger(x, y, down) {
+    const r = down ? 15 : 19;
+    if (down) { ctx.strokeStyle = COLOR.sun; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 27, 0, 7); ctx.stroke(); }
+    circle(x + 1, y + 3, r, COLOR.shade); circle(x, y, r, "rgba(255,255,255,.92)"); circle(x, y, r * 0.62, down ? COLOR.sun : "#dfe9e2");
+  }
+  function drawGuide(now) {
+    const t = (ui.clock - ui.phaseStart) / 1000, right = ui.guideShot, thumb = { x: W / 2 - 78, y: ballY - 34 };
+    let shot = ui.shot, angle = right.aim, level = null, finger = null, down = false;
+    if (ui.guide === 0) {                                // the finger drags the mark up to the fairway
+      const goal = toScreen(shot.target), u = t % 3.4, k = calm ? 1 : TT.smooth((u - 0.7) / 1.3);
+      finger = { x: goal.x + 58 * (1 - k), y: goal.y + 74 * (1 - k) }; down = !calm && u > 0.45 && u < 2.2;
+      if (k < 1) shot = TT.nextShot(round, { pick: ui.pick, target: toWorld(finger), gust: ui.gust });
+      angle = TT.sweepAt(shot, t, 0);
+      finger.y += 26;
+    } else if (ui.guide === 1) {                         // the line swings, and stops on the red arrow
+      const stop = 2.4, from = Math.asin(clamp(right.aim / shot.amp, -1, 1)) - stop * TAU / shot.period;
+      angle = t < stop ? TT.sweepAt(shot, t, from) : right.aim;
+      finger = thumb; down = t > stop - 0.06 && t < stop + 0.35;
+    } else if (ui.guide === 2) {                         // the bar fills at half speed, and stops at the right spot
+      const take = right.power * shot.meterTime * 2, u = t % 3.2 - 0.7;
+      level = clamp(u / take, 0, 1) * right.power;
+      finger = thumb; down = u > take - 0.06 && u < take + 0.35;
+    }
+    drawAim(shot, round.ball, angle, now, ui.guide === 2 || (ui.guide === 1 && t >= 2.4));
+    drawMeter(shot, level);
+    if (finger) drawFinger(finger.x, finger.y, down);
+  }
+
   // Green Light: dots along the path of the perfect putt.
   function drawPuttLine(path) {
     const gap = 11, dots = [];
@@ -2288,14 +2430,26 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     }
   }
   const PARTY = [COLOR.flag, COLOR.sun, "#fff", "#2b9fdc", "#b9ee84"];
+  // Confetti falls from the top for a birdie or better. startAim clears it, so it is never over a shot.
+  function confetti(count) {
+    if (calm) return;
+    for (let i = 0; i < count; i++) ui.bits.push({ x: Math.random() * W, y: -10 - Math.random() * H * 0.35, vx: (Math.random() - 0.5) * 0.06, vy: 0.16 + Math.random() * 0.2, fall: 0.00006,
+      age: 0, life: 1700 + Math.random() * 1100, size: 6 + Math.random() * 6, spin: Math.random() * 7, color: PARTY[i % PARTY.length], party: true });
+  }
+  // A gold ring and sparks where a tap was perfect. spot is on the course, in yards.
+  function tapPop(spot, big) {
+    const p = toScreen(spot);
+    ui.rings.push({ x: spot.x, y: spot.y, gold: true, age: 0, life: big ? 520 : 380, size: big ? 74 : 40 });
+    burst(p.x, p.y, big ? 20 : 9, [COLOR.sun, "#fff"], big ? 0.34 : 0.2, 0.0004);
+  }
 
   function drawBits(dt) {
     ui.rings = ui.rings.filter(r => (r.age += dt) < r.life);
-    for (const r of ui.rings) {                          // splash rings
+    for (const r of ui.rings) {                          // splash rings, and gold ones for a perfect tap
       const p = toScreen(r), t = r.age / r.life;
       if (t < 0) continue;
-      ctx.strokeStyle = "rgba(255,255,255," + (1 - t) * 0.85 + ")"; ctx.lineWidth = 3 * (1 - t) + 0.6;
-      ctx.beginPath(); ctx.ellipse(p.x, p.y, r.size * t, r.size * t * 0.72, 0, 0, 7); ctx.stroke();
+      ctx.strokeStyle = (r.gold ? "rgba(255,210,62," : "rgba(255,255,255,") + (1 - t) * 0.85 + ")"; ctx.lineWidth = (r.gold ? 5 : 3) * (1 - t) + 0.6;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, r.size * t, r.size * t * (r.gold ? 1 : 0.72), 0, 0, 7); ctx.stroke();
     }
     ui.bits = ui.bits.filter(b => (b.age += dt) < b.life);
     for (const b of ui.bits) {
@@ -2303,7 +2457,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       const t = b.age / b.life;
       if (b.soft) { ctx.globalAlpha = 0.55 * (1 - t); circle(b.x, b.y, b.size * (0.5 + t), b.color); continue; }
       ctx.save(); ctx.globalAlpha = 1 - t ** 2;
-      ctx.translate(b.x, b.y); ctx.rotate(b.spin + b.age * 0.008);
+      if (b.party) b.x += Math.sin(b.age * 0.005 + b.spin) * 0.05 * dt;
+      ctx.translate(b.x, b.y); ctx.rotate(b.spin + b.age * (b.party ? 0.002 : 0.008));
+      if (b.party) ctx.scale(1, Math.cos(b.age * 0.011 + b.spin));       // paper turns over as it falls
       ctx.fillStyle = b.color; ctx.fillRect(-b.size / 2, -b.size / 2, b.size, b.size * 0.7); ctx.restore();
     }
     ctx.globalAlpha = 1;
@@ -2552,6 +2708,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     ui.gust = gustNow();
     const first = TT.nextShot(round, { gust: ui.gust });
     ui.pick = first.pick; ui.target = { ...first.target };
+    $("guide").hidden = true; $("sky").classList.remove("look");
     if (newHole) {
       showCard(h);
       setPhase("intro", round.hole ? 1800 : 2600);
@@ -2576,13 +2733,58 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     put("cardYards", h.len + " yards");
     put("cardPin", h.pinSpot);
     put("cardGreens", round.hole ? "" : "Greens: " + (h.speed > 11 ? "fast" : h.speed > 10 ? "medium speed" : "slow") + (h.firm > 1.08 ? ", firm" : h.firm < 0.94 ? ", soft" : ""));
+    const race = raceWords();
+    put("cardRace", race); $("cardRace").hidden = !race;
     $("holeCard").hidden = false;
   }
+
+  // ---------- the first-round guide ----------
+  // It runs before the first hole card. No clock runs and no tap counts as a shot. The last page waits for a tap.
+  const GUIDE = [
+    ["Pick your spot", "Drag the yellow mark to where you want the ball to land."],
+    ["Tap once for aim", "A line swings side to side. Tap when it is on your mark."],
+    ["Tap again for power", "A bar fills up. Tap when it is near the yellow arrow."],
+    ["Check wind and hills", "Look up top. Both move the ball. A red arrow shows where to aim on holes 1 to 3."]
+  ];
+  const GUIDE_MS = 5500;
+  let guideSeen = load("taptee.guide") === "1" || best > 0 || readBook().rounds > 0;
+  for (const [title, text] of [...GUIDE, ["Pick a club", "Use the two white arrows. The game picks a good one to start."], ["See the hole", "Tap the round flag button to look at the whole hole."],
+    ["Power-ups", "Good shots earn them. Tap a yellow one to use it."], ["Keep a streak", "Good taps in a row raise your points, up to x5. Trouble ends the streak."]]) {
+    const row = document.createElement("li"), name = document.createElement("b");
+    name.textContent = title + ".";
+    row.append(name, " " + text); $("guideList").append(row);
+  }
+  $("guideDots").append(...GUIDE.map(() => document.createElement("i")));
+  function startGuide() {
+    beginAim(true);                                      // gets the first shot ready to show
+    $("holeCard").hidden = true; $("guide").hidden = false;
+    ui.guideShot = TT.solveFor(round, ui.shot);
+    setGuide(0);
+  }
+  function setGuide(n) {
+    const last = n === GUIDE.length - 1;
+    ui.guide = n; ui.guideAt = performance.now();
+    setPhase("guide", 0);
+    ui.hint = ui.guideShot.aim;                          // the red arrow
+    put("guideTitle", GUIDE[n][0]); put("guideText", GUIDE[n][1]); put("guideNext", last ? "Play" : "Next");
+    $("guideSkip").style.visibility = last ? "hidden" : "";
+    [...$("guideDots").children].forEach((el, i) => el.classList.toggle("on", i === n));
+    $("sky").classList.toggle("look", last);
+  }
+  function nextGuide() { if (ui.guide < GUIDE.length - 1) setGuide(ui.guide + 1); else endGuide(); }
+  function endGuide() {
+    if (ui.phase !== "guide") return;
+    guideSeen = true; save("taptee.guide", "1");
+    backAt = performance.now();                          // a quick second tap does nothing
+    beginAim(true);
+  }
+  const guideTap = run => { if (ui.phase === "guide" && !ui.menu && performance.now() - ui.guideAt > 400) run(); };
 
   // The aim line starts to swing from a new random place. The club and the mark stay as they are.
   function startAim() {
     $("holeCard").hidden = $("pickCard").hidden = true;
     $("bonusNote").classList.remove("wide");
+    ui.bits = ui.bits.filter(b => !b.party);             // nothing falls over the course while you aim
     ui.gust = gustNow();
     ui.sweepStart = performance.now();
     ui.sweepPhase = Math.random() * TAU;
@@ -2599,15 +2801,38 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     ui.view = false;
     setPhase("power", 0);
     updateHud(); sound.lock();
+    // The meter is already running on its own clock, so none of this can move it.
+    const right = TT.solveFor(round, ui.shot);
+    if (TT.rate((ui.aim - right.aim) * ui.shot.miss, TT.TUNE.aim) !== "Perfect") return;
+    const way = ui.shot.ideal + ui.aim, b = round.ball;
+    tapPop({ x: b.x + Math.sin(way) * ui.shot.carry, y: b.y + Math.cos(way) * ui.shot.carry });
+    sound.ping(); buzz(10);
+  }
+  // Slow motion for the last stretch, when a long putt or a shot from off the green drops or just misses.
+  // It is planned at the tap from the known roll, like the close view. It only changes how fast the roll is shown.
+  function planSlow(r) {
+    const path = r.path, n = path.length - 1, air = r.airPoints - 1, pin = TT.getHole(round).pin, gap = i => dist(path[i], pin);
+    if (calm || n - air < 4 || (r.shot.putt && r.shot.dist * 3 < 10)) return null;
+    let near = air;
+    for (let i = air; i <= n; i++) if (gap(i) < gap(near)) near = i;
+    if (r.holed) near = n;
+    else if (gap(near) > 0.35) return null;              // more than a foot away is not close
+    let from = near, to = near;
+    while (from > air && gap(from - 1) < 1.3) from--;
+    while (to < n && gap(to + 1) < 0.5) to++;
+    const at = i => ui.airTime + ui.rollTime * (i - air) / (n - air), long = at(to) - at(from);
+    return long > 0 ? { from: at(from), to: at(to), rate: Math.max(0.35, long / (long + 900)) } : null;       // never more than 0.9 seconds extra
   }
 
   function shoot(input) {
     ui.lying = round.strokes; ui.before = { ...round.pow, held: { ...round.pow.held } }; ui.cupCam = false; ui.endNote = null;
     const r = ui.res = TT.hit(round, { ...input, pick: ui.pick, target: ui.target, gust: ui.gust });
+    round.powers = (round.powers || 0) + r.earned.length;                // for the stats. A Mulligan puts it back.
     const rolls = r.path.length - r.airPoints, flown = dist(r.from, r.path[r.airPoints - 1]);
     ui.airTime = r.shot.putt ? 0 : r.tree ? Math.max(260, 380 + flown * 2.4) : 420 + flown * 3;
     ui.rollTime = r.shot.putt ? clamp(rolls * TT.TUNE.tick * 1000 / 2.1, 260, 2300) : clamp(rolls * TT.TUNE.tick * 1000 / 2.3, 0, 1000);
     setPhase("fly", ui.airTime + ui.rollTime);
+    ui.slow = planSlow(r);
     updateHud();
     const club = r.shot.club;
     sound.swing(r.shot.putt ? "putt" : r.shot.sand ? "sand" : club === "Driver" ? "driver" : club.includes("Wood") ? "wood" : r.shot.soft || club.includes("Wedge") ? "wedge" : "iron", r.power);
@@ -2617,9 +2842,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     if (r.shot.sand) { puff(b.x, b.y, COLOR.sand, 14, 15); burst(b.x, b.y, 10, [COLOR.sand, "#e2c688"], 0.25); }
     else burst(b.x, b.y, 7, ["#8fd05f", "#d8f3a0", "#2c6f3d"], 0.2);
     if (r.perfect) {
-      pop("PERFECT!", b.x, b.y - 80, 48, COLOR.sun);
-      sound.perfect(); if (!calm) { ui.shake = 170; ui.flash = 1; }
+      pop("PERFECT!", b.x, b.y - 80, 48, COLOR.sun); tapPop(r.from, true);
+      sound.perfect(); buzz([14, 40, 24]); if (!calm) { ui.shake = 170; ui.flash = 1; }
     } else {
+      if (r.powerRating === "Perfect") { tapPop(r.from); sound.ping(); buzz(10); }
       const way = r.powerRating === "Miss" ? (r.powerError < 0 ? ", too soft" : ", too hard") : "";
       pop("Aim: " + r.aimRating, b.x, b.y - 112, 28, RATING_COLOR[r.aimRating]);
       pop(r.heavy ? "Heavy sand!" : "Power: " + r.powerRating + way, b.x, b.y - 76, 28, RATING_COLOR[r.powerRating]);
@@ -2653,8 +2879,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     }
     if (r.multUp) { sound.streak(r.mult); pop("x" + r.mult + " points", W / 2, topY + (ballY - topY) * 0.62, 34, "#ffb02e", 900); }
     if (r.holed) {
-      sound.cup(); burst(p.x, p.y, 10, ["#fff", COLOR.sun], 0.22); ui.kick = 1;
-      if (r.shot.putt && r.perfect) sound.perfect();
+      sound.cup(); burst(p.x, p.y, 10, ["#fff", COLOR.sun], 0.22); ui.kick = 1; buzz(18);
+      if (r.shot.putt && r.perfect) { sound.perfect(); tapPop(TT.getHole(round).pin); }
       wait = 420;
     } else if (r.hazard === "water") {
       sound.splash(); burst(p.x, p.y, 22, ["#fff", COLOR.foam, "#52aedb"], 0.35);
@@ -2691,6 +2917,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       sound.clap(last.strokes <= last.par - 2 ? 2 : 1);
       const p = toScreen(TT.getHole(round).pin);
       burst(clamp(p.x, 40, W - 40), clamp(p.y, topY, ballY), last.strokes <= last.par - 2 ? 90 : 48, PARTY, 0.55, 0.0009);
+      confetti(last.strokes <= last.par - 2 ? 130 : 70); buzz([20, 50, 20, 50, 34]);
     }
     setPhase("holeEnd", good ? 1150 : 850);
     showGolf(true);
@@ -2706,6 +2933,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   function step() {
     if (ui.screen !== "play" || ["aim", "power", "pick"].includes(ui.phase)) return;
     const gone = ui.clock - ui.phaseStart;
+    if (ui.phase === "guide") { if (ui.guide < GUIDE.length - 1 && gone >= GUIDE_MS) nextGuide(); return; }
     if (ui.phase === "fly" && !ui.down && !ui.res.shot.putt && gone >= ui.airTime) touchDown();
     if (gone < ui.phaseLen) return;
     if (ui.phase === "intro") startAim();
@@ -2732,16 +2960,17 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   function startRound() {
     round = TT.newRound(COURSE.seed);
     round.day = TT.dayId(new Date());                    // which daily leaderboard the score goes to
+    round.powers = 0;                                    // power-ups earned, for the stats
     ui.shownScore = ui.hudScore = 0; ui.bits = []; ui.pops = []; hideNote();
     put("score", "0");
     show("play");
-    beginAim(true);
+    if (guideSeen) beginAim(true); else startGuide();
   }
   // ---------- the menu. The whole game stops while it is open. ----------
   let leaveTo = null, askedAt = 0, backAt = -1000;
   function askLeave(then) {
     leaveTo = then; askedAt = performance.now();
-    $("menuMain").hidden = !!then; $("menuAsk").hidden = !then; $("menuHelp").hidden = true;
+    $("menuMain").hidden = !!then; $("menuAsk").hidden = !then; $("menuHelp").hidden = $("menuGuide").hidden = true;
   }
   // The power-up help is a page of the menu, so it stops and starts the game the same way.
   function openHelp() {
@@ -2754,6 +2983,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     if (ui.screen !== "play" || ui.menu) return;
     ui.menu = true; ui.menuAt = performance.now(); ui.touch = null;
     put("menuHole", "Hole " + (round.hole + 1) + ", par " + TT.getHole(round).par);
+    const race = raceWords();
+    put("menuRace", race); $("menuRace").hidden = !race;
     askLeave(null);
     $("menuScreen").setAttribute("aria-label", "Menu");
     $("menuScreen").hidden = false; $("hud").inert = true;
@@ -2771,15 +3002,23 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     else if (ui.phase === "power") ui.meterStart = performance.now();
     setBreeze();
   }
+  // How to play is a page of the menu too.
+  function openGuidePage() {
+    askedAt = performance.now();
+    $("menuMain").hidden = true; $("menuGuide").hidden = false; $("guideList").scrollTop = 0;
+  }
   let endShownAt = 0, lastAt = 0;
   function endRound() {
     const isBest = round.score > best;
     if (isBest) { best = round.score; save(BEST_KEY, String(best)); }
+    const gap = addToBook(round);
     ui.res = null; ui.banner = null;
     fillEnd(isBest);
+    put("raceLine", gap === null ? "" : gap ? shots(Math.abs(gap)) + (gap < 0 ? " better than" : " behind") + " your best round" : "Same shots as your best round");
+    $("raceLine").hidden = gap === null;
     show("end");
     endShownAt = performance.now();
-    if (isBest) { sound.cheer(); burst(W / 2, H * 0.16, 80, PARTY, 0.6, 0.0008); }
+    if (isBest) { sound.cheer(); burst(W / 2, H * 0.16, 80, PARTY, 0.6, 0.0008); confetti(110); }
     if (myName) sendScore(); else askName(sendScore);
   }
   // Save the round and say where it stands.
@@ -2794,6 +3033,53 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     put("rank", "You are #" + r.rank + " today" + (r.shared ? "" : " on this phone"));
     $("rank").hidden = false;
   }
+  // A paper scorecard. list has a par and the shots for each hole.
+  const cardCells = list => list.map((c, i) => {
+    const cell = document.createElement("div"), b = document.createElement("b"), d = c.strokes - c.par;
+    cell.className = d < -1 ? "under2" : d < 0 ? "under" : d > 1 ? "over2" : d > 0 ? "over" : "";
+    b.textContent = c.strokes;
+    cell.append(String(i + 1), b);
+    cell.setAttribute("aria-label", "Hole " + (i + 1) + ", par " + c.par + ", " + c.strokes + " shots");
+    return cell;
+  });
+  // Share the score line and the link, and nothing else. Without a share sheet it is copied.
+  const SHARE_LINK = "https://shaw-arcade.github.io/tap-tee/";
+  async function shareRound() {
+    if (performance.now() - endShownAt < 350) return;
+    const text = "I shot " + TT.strokesSoFar(round) + " on Tap Tee. Beat me.", both = text + " " + SHARE_LINK;
+    if (navigator.share) try { return await navigator.share({ text, url: SHARE_LINK }); } catch (e) { if (e && e.name === "AbortError") return; }
+    let done = false;
+    try { await navigator.clipboard.writeText(both); done = true; } catch (e) {
+      const box = document.createElement("textarea");    // the old way, for browsers that say no
+      box.value = both; box.readOnly = true; box.style.cssText = "position:fixed;top:0;opacity:0;-webkit-user-select:text;user-select:text";
+      document.body.append(box); box.select(); box.setSelectionRange(0, both.length);
+      try { done = document.execCommand("copy"); } catch (err) {}
+      box.remove();
+    }
+    if (!done) return void prompt("Copy this:", both);
+    put("shareBtn", "Copied!");
+    setTimeout(() => put("shareBtn", "Share"), 2200);
+  }
+
+  // ---------- stats screen ----------
+  function openStats() {
+    const b = readBook(), body = $("statsBody"), pct = (n, of) => (of ? Math.round(n / of * 100) : 0) + "%", each = n => (n / b.rounds).toFixed(1);
+    const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+    if (!b.rounds || !b.low || !b.holes) body.replaceChildren(el("p", "No finished rounds yet. Play all 18 holes and your stats show up here."));
+    else {
+      const low = sumOf(b.low), pars = [...Array(18).keys()].map(hole => TT.getHole({ seed: COURSE.seed, hole, pow: { wind: 1 } }).par), rel = low - sumOf(pars);
+      const list = el("ul", ""), card = el("div", "");
+      list.className = "bonus"; card.className = "card";
+      for (const [name, value] of [["Rounds", comma(b.rounds)], ["Best round", low + " shots (" + (rel ? golfScore(rel) : "E") + ")"], ["Average round", each(b.shots) + " shots"],
+        ["Fairways hit", pct(b.fairways, b.fairwaysOf)], ["Greens in regulation", pct(b.greens, b.rounds * 18)], ["Putts a round", each(b.putts)], ["Power-ups earned", comma(b.powers)]]) {
+        const row = el("li", ""); row.append(el("span", name), el("b", value)); list.append(row);
+      }
+      card.append(...cardCells(b.holes.map((strokes, i) => ({ par: pars[i], strokes }))));
+      body.replaceChildren(list, el("h3", "Your best on each hole"), card);
+    }
+    $("statsScreen").hidden = false; body.scrollTop = 0;
+  }
+
   function fillEnd(isBest) {
     const s = round.stats, n = TT.relToPar(round);
     put("finalScore", comma(round.score));
@@ -2802,14 +3088,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     put("endGolf", TT.strokesSoFar(round) + " shots, " + (n ? TT.golfWords(round).replace(" par", "") : "even"));
     put("smartLine", "Smart play bonus +" + comma(round.smart)); put("smartGrade", TT.smartGrade(round));
     put("paceLine", "Pace bonus +" + comma(round.pace)); put("timeText", "Time " + minutes(round.time));
-    $("card").replaceChildren(...round.card.map((c, i) => {
-      const cell = document.createElement("div"), b = document.createElement("b"), d = c.strokes - c.par;
-      cell.className = d < -1 ? "under2" : d < 0 ? "under" : d > 1 ? "over2" : d > 0 ? "over" : "";
-      b.textContent = c.strokes;
-      cell.append(String(i + 1), b);
-      cell.setAttribute("aria-label", "Hole " + (i + 1) + ", par " + c.par + ", " + c.strokes + " shots");
-      return cell;
-    }));
+    $("card").replaceChildren(...cardCells(round.card)); $("raceLine").hidden = true; put("shareBtn", "Share");
     const facts = [["Fairways hit", s.fairways + " of " + s.fairwaysOf], ["Greens on time", s.greens + " of 18"], ["Putts", s.putts],
       ["Penalties", s.penalties], ["Long drive", s.drive ? s.drive + " yd" : "None"], ["Long putt", s.putt ? s.putt + " ft" : "None"]];
     $("stats").replaceChildren(...facts.map(([name, value]) => {
@@ -2888,6 +3167,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       if (ui.clock - ui.phaseStart > TAP_GUARD) startAim();
       return;
     }
+    if (ui.phase === "guide") return guideTap(nextGuide);
     if (ui.phase === "pick") return;                     // only the two buttons work here
     if (ui.phase === "holeEnd" && canRedoNow()) {        // done looking at the Mulligan button
       if (performance.now() - ui.redoAt > 1000) ui.phaseLen = 0;
@@ -2932,6 +3212,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   canvas.addEventListener("pointerup", e => lift(e, false));
   canvas.addEventListener("pointercancel", e => lift(e, true));
   addEventListener("keydown", e => {
+    if (e.code === "Escape" && !e.repeat && !$("statsScreen").hidden) return void ($("statsScreen").hidden = true);
     if (e.code === "Escape" && !e.repeat) return ui.menu ? closeMenu() : openMenu();
     if (e.code === "Space" && !e.repeat && ui.screen === "play" && !ui.menu && e.target.tagName !== "BUTTON") { e.preventDefault(); tap(goodTime(e.timeStamp)); }
   });
@@ -2962,6 +3243,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   click("redoEndBtn", redoShot);
   click("helpBtn", () => { if (performance.now() - backAt >= 400) openHelp(); });
   click("helpClose", () => { if (performance.now() - ui.menuAt >= 350) closeMenu(); });
+  click("guideBtn", openGuidePage);
+  click("guideClose", () => { if (performance.now() - askedAt >= 350) closeMenu(); });
+  click("guideNext", () => guideTap(nextGuide)); click("guideSkip", () => guideTap(endGuide));
+  for (const id of ["statsBtn", "statsBtn2", "statsBtn3"]) click(id, openStats);
+  click("statsBack", () => { $("statsScreen").hidden = true; });
+  click("shareBtn", shareRound);
   click("pickSlow", () => choose("slow")); click("pickLine", () => choose("line"));
   click("viewBtn", () => { if (canPlan()) { ui.view = !ui.view; sound.click(); updateHud(); sharpen(cameraFor(ui.shot, round.ball)); } });
   for (const name of ["pointerdown", "pointerup", "touchend", "keydown"]) addEventListener(name, wakeAudio, { capture: true, passive: true });
@@ -2994,7 +3281,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     const now = performance.now(), dt = Math.min(250, now - lastTime);
     lastTime = now;
     if (ui.menu) return;                                 // stopped: no clocks, no wind, no birds
-    ui.clock += dt * ui.speed;
+    const flown = ui.clock - ui.phaseStart, slow = ui.slow, hush = !!slow && ui.phase === "fly" && ui.speed === 1 && flown >= slow.from && flown < slow.to;
+    ui.clock += dt * ui.speed * (hush ? slow.rate : 1);
+    if (hush) ui.away += dt * (1 - slow.rate);           // the gusts slow down too, so slow motion never changes the wind
+    ui.hush = clamp(ui.hush + (hush ? dt / 220 : -dt / 260), 0, 1);
     step();
     if (ui.noteLeft > 0 && (ui.noteLeft -= dt) <= 0) hideNote();
 
@@ -3051,18 +3341,17 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     }
 
     if (ui.res && playing) {
-      // The trail is kept in yards so that it stays put when the camera moves.
-      if (ui.phase === "fly") ui.trail.push({ x: ball.x, y: ball.y, lift });
-      const hot = ui.res.perfect, tail = ui.trail.slice(-34);
-      ctx.lineCap = "round";
-      for (let i = 1; i < tail.length; i++) {
-        const a = toScreen(tail[i - 1]), b = toScreen(tail[i]);
-        ctx.strokeStyle = hot ? COLOR.sun : "#fff"; ctx.globalAlpha = i / tail.length * (hot ? 0.85 : 0.5) * (ui.phase === "fly" ? 1 : 0.4);
-        ctx.lineWidth = 1 + i / tail.length * (hot ? 8 : 5);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y - tail[i - 1].lift * 16); ctx.lineTo(b.x, b.y - tail[i].lift * 16); ctx.stroke();
+      const flying = ui.phase === "fly";
+      if (flying) ui.trail.push({ x: ball.x, y: ball.y, lift, t: ui.clock });
+      drawTrail(flying);
+      if (flying && lift > 0 && ui.res.perfect && !ui.res.shot.putt && !calm && now > ui.sparkAt) {       // sparks fall off a perfect shot
+        ui.sparkAt = now + 34;
+        const p = toScreen(ball);
+        ui.bits.push({ x: p.x, y: p.y - lift * 16, vx: (Math.random() - 0.5) * 0.07, vy: 0.02, fall: 0.0002, age: 0, life: 380 + Math.random() * 260, size: 2.5 + Math.random() * 3, spin: Math.random() * 7, color: COLOR.sun });
       }
-      ctx.globalAlpha = 1;
     }
+    if (playing && ui.phase === "guide") drawGuide(now);
+    if (playing && ui.hush > 0) drawHush(toScreen(h.pin));
     if (playing && !ui.ballHidden && shrink > 0) drawBall(toScreen(ball), lift, shrink);
     if (choosing && ui.phase === "aim" && ((ui.touch && ui.touch.drag) || ui.view)) drawCaddie(h, ui.shot, round.ball);
     if (choosing && ui.view) small("Drag the mark. Tap to go back.", W / 2, ballY + 26);
@@ -3104,7 +3393,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     // Drop the ball anywhere, for looking at a certain shot.
     jump(hole, ball) { round.hole = hole; round.strokes = ball ? 1 : 0; round.holeDone = false; round.ball = ball || { x: 0, y: 0 }; ui.banner = null; beginAim(!ball); this.skipIntro(); },
     // Close the card at the start of a hole.
-    skipIntro() { if (ui.phase === "intro") startAim(); },
+    skipIntro() { endGuide(); if (ui.phase === "intro") startAim(); },
     // 0, 0 is a perfect shot at the mark. aimError is a share of the full swing, -1 to 1.
     // powerError is a share of the meter, so -0.1 stops a tenth too low.
     tapWithError(aimError, powerError = 0) {
