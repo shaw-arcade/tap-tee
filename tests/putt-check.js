@@ -26,7 +26,7 @@ for (let i = 0; i < 18; i++) {
     if (T.terrain(h, ball.x, ball.y) !== "green") continue;
     for (let n = 0; n < 24; n++) {
       const s = T.newRound(T.COURSES[0].seed);
-      s.hole = i; s.strokes = 1; s.ball = { ...ball }; s.pow.off = true;
+      s.hole = i; s.strokes = 1; s.ball = { ...ball };
       const best = T.idealInputs(s, {}), shot = T.nextShot(s, { pick: best.pick, target: best.target });
       if (!shot.putt) continue;
       // one in three is dead on line and soft or hard, the rest are normal slips
