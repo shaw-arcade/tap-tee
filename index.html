@@ -845,7 +845,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   // cupSize is 1 for the normal cup, more for a wider one, and nothing for no cup.
   function rollBall(h, start, vx, vy, cupSize) {
     const cup = TUNE.cup * (cupSize || 0), T = TUNE.tick, pin = h.pin, path = [{ x: start.x, y: start.y }];
-    const out = { path, holed: false, lip: false, near: { d: Infinity, side: 0, speed: 0 } };
+    const out = { path, holed: false, lip: false, cupAt: null, near: { d: Infinity, side: 0, speed: 0 } };
     let x = start.x, y = start.y;
     for (let i = 0; i < 1000; i++) {
       const ground = terrain(h, x, y), drag = ground === "green" ? greenDrag(h) : TUNE.drag[ground];
@@ -871,6 +871,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
           path.push({ x: pin.x, y: pin.y });
           break;
         }
+        if (out.cupAt === null) out.cupAt = path.length;      // too fast to drop. The screen shows a hop at this point.
         if (speed <= hot * 2.2) {                       // too hot, so it spins off the edge
           out.lip = true;
           const turn = (out.near.side >= 0 ? 1 : -1) * (0.35 + 0.6 * d / cup), c = Math.cos(turn), n = Math.sin(turn);
@@ -880,6 +881,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       x += sx; y += sy;
       path.push({ x, y });
     }
+    // A ball that stops with its middle over the cup drops in.
+    if (cup && !out.holed && Math.hypot(pin.x - x, pin.y - y) < cup) { out.holed = true; path.push({ x: pin.x, y: pin.y }); }
     out.end = path[path.length - 1];
     return out;
   }
@@ -919,7 +922,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     if (run > 0) run *= h.firm;
     const v = Math.sign(run) * Math.sqrt(2 * TUNE.drag.green * Math.abs(run)) / len;
     const roll = rollBall(h, b, (b.x - a.x) * v, (b.y - a.y) * v, opt.cup);
-    return { path: path.concat(roll.path.slice(1)), airPoints: path.length, land: roll.end, tree: null, heavy, holed: roll.holed, lip: roll.lip, near: roll.near };
+    return { path: path.concat(roll.path.slice(1)), airPoints: path.length, land: roll.end, tree: null, heavy, holed: roll.holed, lip: roll.lip, near: roll.near,
+      cupAt: roll.cupAt === null ? null : roll.cupAt + path.length - 1 };
   }
 
   // Find the right aim and power by trying a shot, looking at the miss, and fixing it.
@@ -1195,7 +1199,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     const f = send(h, from, shot, { aim: input.aim, power: input.power, shape, spin },
       { bounce: luck, cup: shot.cup, trees: true, powerMiss: Math.abs(out.powerError) });
     out.path = f.path; out.airPoints = f.airPoints; out.land = f.land;
-    out.tree = !!f.tree; out.heavy = f.heavy; out.holed = f.holed; out.lip = !!f.lip;
+    out.tree = !!f.tree; out.heavy = f.heavy; out.holed = f.holed; out.lip = !!f.lip; out.cupAt = f.cupAt ?? null;
     out.aimRating = rate(out.aimError, TUNE.aim);
     out.powerRating = rate(out.powerError, TUNE.power);
     const left = dist(out.land, h.pin);
@@ -1205,8 +1209,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     } else if (shot.putt) {
       out.missedPutt = true;
       out.niceLag = shot.dist > 6 && left < 1;
-      out.why = out.lip ? "Lip out!" : out.niceLag ? "Nice lag" : out.powerError < -0.06 && f.near.d > TUNE.cup * shot.cup && left <= f.near.d + 0.05 ? "Too soft"
-        : f.near.d <= TUNE.cup * shot.cup ? "Too hard" : f.near.side < 0 ? "Missed left" : "Missed right";
+      out.why = out.lip ? "Lipped out, too fast" : out.niceLag ? "Nice lag" : out.powerError < -0.06 && f.near.d > TUNE.cup * shot.cup && left <= f.near.d + 0.05 ? "Too soft"
+        : f.near.d <= TUNE.cup * shot.cup ? "Too fast, over the cup" : f.near.side < 0 ? "Missed left" : "Missed right";
     } else out.chipIn = out.holed;
 
     out.terrain = out.holed ? "cup" : terrain(h, out.land.x, out.land.y);
@@ -1579,7 +1583,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     shot: null, res: null, sweepStart: 0, sweepPhase: 0,
     pick: undefined, target: null, picked: false, moved: false, view: false, gust: 1, gustNext: 0,
     aim: 0, meterStart: 0, shape: "Straight", spin: "Normal", hint: null, touch: null,
-    shake: 0, flash: 0, kick: 0, shownScore: 0, hudScore: 0, lying: 0, ballHidden: false, down: false,
+    shake: 0, flash: 0, kick: 0, shownScore: 0, hudScore: 0, lying: 0, ballHidden: false, down: false, cupCam: false, cupPlan: null, endNote: null,
     trail: [], bits: [], pops: [], rings: [], banner: null,
     line: null, toasts: [], toastLeft: 0, held: null, redoAt: 0, pickAt: 0,      // power-ups on screen
     menu: false, menuAt: 0, away: 0                      // away is all the time spent in the menu. The gusts skip it.
@@ -1606,6 +1610,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     ballY = H - bottom - Math.max(30, H * 0.05);
     topY = top + Math.min(64, H * 0.08);
     if (ballY - topY < 60) ballY = topY + 60;
+    if (ui.res && ui.cupPlan) readyCupView(ui.res);      // a turned phone: plan the close view again for the new size
   }
 
   // ---------- camera. World spot cam.x, cam.y sits at screen middle, ballY. ----------
@@ -1615,6 +1620,50 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     if (ui.view) return { x: ball.x, y: ball.y, zoom: (ballY - topY) / (toPin + 22), turn: Math.atan2(pin.x - ball.x, pin.y - ball.y) };
     const far = shot.putt ? Math.max(3.6, shot.carry * 1.15, toPin * 1.15) : Math.max(13, shot.carry, toPin < shot.carry * 1.35 ? toPin : 0);
     return { x: ball.x, y: ball.y, zoom: (ballY - topY) / far, turn: shot.ideal };
+  }
+  // Close to the cup the view moves in, so the cup and the ball are drawn at their real size when it counts.
+  // From far away the cup is drawn bigger than it plays, and a near miss used to look like it went in.
+  // The whole roll is known when the ball is hit, so the close view is planned then. It starts once the ball is
+  // near the cup for good and it never lets go, so the view cannot jump in and back out.
+  function planCupView(r) {
+    const pin = TT.getHole(round).pin, base = cameraFor(r.shot, r.from), need = 9.5 * 1.3 / TT.TUNE.cup, tall = ballY - topY;
+    if (tall < 200 || base.zoom > need * 0.9) return null;               // no room, or the far view is true enough
+    if (r.holeDone && !r.holed && !r.gimme) return null;                 // picked up: the ball is not at the cup
+    const size = 5.5 + Math.min(4, base.zoom * 0.04);                    // the ball, as the far view draws it
+    const touch = (Math.max(size * 1.3, TT.TUNE.cup * base.zoom) * (r.shot.cup || 1) + size + 2) / base.zoom;
+    const s = Math.sin(base.turn), c = Math.cos(base.turn), end = r.path[r.path.length - 1];
+    // When the hole ends the cup sits clear above the hole words. When the ball runs on past, it sits lower, for room.
+    const past = !r.holeDone && (end.x - pin.x) * s + (end.y - pin.y) * c > 0.3;
+    const pinY = past ? topY + tall * 0.52 : Math.max(topY + 8, topY + tall * 0.42 - 80), back = (ballY - pinY) / need;
+    const up = (pinY - topY + Math.min(64, H * 0.08) - 14) / need, down = Math.min(back, 2.2), side = (W / 2 - 16) / need;
+    let from = Math.max(0, r.airPoints - 1), close = false;
+    for (let i = r.path.length - 1; i >= from; i--) {
+      const dx = r.path[i].x - pin.x, dy = r.path[i].y - pin.y, right = dx * c - dy * s, ahead = dx * s + dy * c;
+      if (Math.abs(right) > side || ahead > up || ahead < -down) { from = i + 1; break; }
+      if (Math.hypot(dx, dy) < touch) close = true;                      // from far away it would look like it touched the cup
+    }
+    if (!close || from > r.path.length - 1) return null;
+    return { from, zoom: need, turn: base.turn, x: pin.x - s * back, y: pin.y - c * back };
+  }
+  // Plan the close view for this shot and paint its sharp ground now, not in the middle of the roll.
+  function readyCupView(r) {
+    const plan = ui.cupPlan = planCupView(r), a = artFor(TT.getHole(round)), old = a.cupPic;
+    if (!plan) return;
+    const mid = toWorld({ x: W / 2, y: H / 2 }, plan), half = Math.hypot(W, H) / plan.zoom * 0.56, scale = plan.zoom * Math.min(dpr, 2);
+    if (old && old.scale === scale && dist(old.mid, mid) < half * 0.1) return;       // the last picture still fits
+    if (old) old.pic.width = 0;                          // hand the old picture back right away
+    a.cupPic = tile(a.hole, mid.x - half, mid.x + half, mid.y - half, mid.y + half, scale);
+    a.cupPic.mid = mid; a.cupPic.zoom = plan.zoom;
+  }
+  // A place for words in the close view: off the cup, off the ball, off the bars, and off the hole words
+  // when the hole is ending. Words drift up 38 as they fade. Takes and gives heights on the screen.
+  function clearSpot(ballAt, cupAt, size, ending) {
+    const roof = topY - Math.min(64, H * 0.08) + 4, floor = ballY + 24, half = size / 2 + 2, sign = topY + (ballY - topY) * 0.42;
+    const free = (y, strict) => y - 38 - half >= roof && y + half <= floor
+      && [ballAt, cupAt].every(m => y + half < m - 15 || y - 38 - half > m + 15)
+      && !(strict && y + half > sign - 34 && y - 38 - half < sign + 150);
+    const tries = [ballAt - 40, cupAt - 40, ballAt + 76, cupAt + 76];
+    return tries.find(y => free(y, ending)) ?? tries.find(y => free(y, false)) ?? ballAt - 40;
   }
   function moveCamera(goal, dt) {
     // Slide the goal spot to its place in screen space, so it never leaves the screen while zooming in.
@@ -1629,9 +1678,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     cam.x = goal.x - (right * c + up * s) / cam.zoom;
     cam.y = goal.y - (up * c - right * s) / cam.zoom;
   }
-  function toScreen(p) {
-    const dx = p.x - cam.x, dy = p.y - cam.y, s = Math.sin(cam.turn), c = Math.cos(cam.turn);
-    return { x: W / 2 + cam.zoom * (dx * c - dy * s), y: ballY - cam.zoom * (dx * s + dy * c) };
+  function toScreen(p, k = cam) {
+    const dx = p.x - k.x, dy = p.y - k.y, s = Math.sin(k.turn), c = Math.cos(k.turn);
+    return { x: W / 2 + k.zoom * (dx * c - dy * s), y: ballY - k.zoom * (dx * s + dy * c) };
   }
   function toWorld(p, k = cam) {
     const right = (p.x - W / 2) / k.zoom, up = (ballY - p.y) / k.zoom, s = Math.sin(k.turn), c = Math.cos(k.turn);
@@ -1873,6 +1922,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     worldSpace();
     drawTile(a.whole);
     if (a.detail) drawTile(a.detail);
+    if (a.cupPic && cam.zoom > a.cupPic.zoom * 0.55) drawTile(a.cupPic);
     ctx.restore();
     drawGlints(h, now);
 
@@ -2442,6 +2492,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     } else startAim();
     updateTray();
     const goal = cameraFor(ui.shot, round.ball);
+    if (calm && ui.cupCam) Object.assign(cam, goal);     // less motion asked for: cut back out of the close view too
+    ui.cupCam = false;
     if (newHole) {
       Object.assign(cam, goal);
       cam.zoom *= 0.72;
@@ -2486,7 +2538,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   }
 
   function shoot(input) {
-    ui.lying = round.strokes; ui.held = { ...round.pow };
+    ui.lying = round.strokes; ui.held = { ...round.pow }; ui.cupCam = false; ui.endNote = null;
     const r = ui.res = TT.hit(round, { ...input, pick: ui.pick, target: ui.target, gust: ui.gust, shape: ui.shape, spin: ui.spin });
     const rolls = r.path.length - r.airPoints, flown = dist(r.from, r.path[r.airPoints - 1]);
     ui.airTime = r.shot.putt ? 0 : r.tree ? Math.max(260, 380 + flown * 2.4) : 420 + flown * 3;
@@ -2495,6 +2547,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     updateHud(); updateTray();
     const club = r.shot.club;
     sound.swing(r.shot.putt ? "putt" : r.shot.sand ? "sand" : club === "Driver" ? "driver" : club.includes("Wood") ? "wood" : r.shot.soft || club.includes("Wedge") ? "wedge" : "iron", r.power);
+    readyCupView(r);                                     // after the sound, so a slow paint cannot hold it back
     if (r.shot.putt) return;
     const b = toScreen(r.from);
     if (r.shot.sand) { puff(b.x, b.y, COLOR.sand, 14, 15); burst(b.x, b.y, 10, [COLOR.sand, "#e2c688"], 0.25); }
@@ -2518,15 +2571,21 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   }
 
   function land() {
-    const r = ui.res, p = toScreen(r.land);
+    const r = ui.res, p = toScreen(r.land), plan = ui.cupPlan;
     // Keep words on screen when a wild shot flies off the side.
     p.x = clamp(p.x, 30, W - 30); p.y = clamp(p.y, topY, ballY);
+    // In the close view the words are placed for where the view comes to rest, clear of cup, ball and bars.
+    const q = plan ? toScreen(r.land, plan) : p, cupY = plan ? toScreen(TT.getHole(round).pin, plan).y : 0;
+    const wordY = (rise, size) => plan ? clearSpot(q.y, cupY, size, r.holeDone) : p.y - rise;
+    q.x = clamp(q.x, 30, W - 30);
     ui.shownScore = r.scoreAfterShot;
     let wait = 320;
     if (r.trouble) ui.pops = [];
     if (r.points) {
       const low = r.points < 0;
-      pop((low ? "-" : "+") + comma(Math.abs(r.points)), p.x, p.y - (low ? 62 : 34), low ? 38 : 30, low ? COLOR.minus : COLOR.plus, low ? 1100 : 850);
+      const y = wordY(low ? 62 : 34, low ? 38 : 30);
+      const brief = plan && r.holeDone && y + 19 > topY + (ballY - topY) * 0.42 - 34;      // where the hole words come up: be gone before they do
+      pop((low ? "-" : "+") + comma(Math.abs(r.points)), q.x, y, low ? 38 : 30, low ? COLOR.minus : COLOR.plus, brief ? 400 : low ? 1100 : 850);
     }
     if (r.multUp) { sound.streak(r.mult); pop("x" + r.mult + " points", W / 2, topY + (ballY - topY) * 0.62, 34, "#ffb02e", 900); }
     if (r.holed) {
@@ -2541,13 +2600,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       ui.pops = []; sound.out(); banner("OUT OF BOUNDS", ["1 extra shot. Hit it again.", "-" + Math.abs(r.points)], COLOR.minus, 1150); ui.ballHidden = true; wait = 1000;
     } else if (r.missedPutt) {
       r.lip ? sound.groan() : r.gimme ? sound.cup() : sound.miss();
-      pop(r.why + (r.gimme ? " Tap in." : ""), p.x, p.y - 40, 30, r.niceLag || r.gimme ? "#fff" : COLOR.minus);
+      const say = r.why + (r.gimme ? ". Tap in." : "");
+      if (plan && r.gimme) ui.endNote = say;             // the hole words come up next: it is said there
+      else pop(say, q.x, wordY(40, 30), 30, r.niceLag || r.gimme ? "#fff" : COLOR.minus);
     } else if (r.tree) {
       sound.tree(); burst(p.x, p.y, 16, ["#2c8c4d", "#55b060", "#1d7443"], 0.25); pop("Tree!", p.x, p.y - 24, 28, "#d8f3c8", 1000);
     } else if (r.terrain === "sand") {
       sound.sand(); puff(p.x, p.y, COLOR.sand, 16, 17); pop(r.plugged ? "Buried!" : "Sand", p.x, p.y - 24, 26, COLOR.sand, 1000);
     } else if (r.terrain === "rough") pop("Tall grass", p.x, p.y - 24, 24, "#d8f3c8", 1000);
-    else if (r.gimme) { sound.cup(); pop("Tap in", p.x, p.y - 62, 28, "#fff"); }
+    else if (r.gimme) { sound.cup(); if (plan) ui.endNote = "Tap in"; else pop("Tap in", p.x, p.y - 62, 28, "#fff"); }
     updateHeat();
     setPhase("rest", wait);
     showGolf();
@@ -2558,7 +2619,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   function showHoleEnd() {
     const r = ui.res, last = round.card[round.card.length - 1], good = last.strokes < last.par && !last.picked;
     ui.shownScore = round.score;
-    const subs = [];
+    const subs = ui.endNote ? [ui.endNote] : [];
     if (r.chipIn && last.strokes > 1) subs.push("Chip in!");
     if (r.bonus) subs.push((r.bonus > 0 ? "+" : "-") + comma(Math.abs(r.bonus)));
     banner(r.holeName, subs, good ? COLOR.sun : "#fff", good ? 1200 : 900);
@@ -2845,12 +2906,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     if (path.length < 2) return { ...r.land, lift: 0 };
     if (gone < ui.airTime) {
       const k = gone / ui.airTime, peak = r.shot.lie === "green" ? 0 : { Punch: 0.32, Chip: 0.22, Flop: 1.5 }[r.shape] || (r.shot.soft ? 0.6 : 1.1);
-      if (!r.tree) return { ...at(k * air), lift: 4 * peak * k * (1 - k) };
+      if (!r.tree) return { ...at(k * air), spot: k * air, lift: 4 * peak * k * (1 - k) };
       const full = Math.min(1, dist(r.from, r.land) / r.shot.carry), q = k * full;      // stops short, then falls down
-      return { ...at(k * air), lift: 4 * peak * q * (1 - q) * Math.min(1, (1 - k) / 0.12) };
+      return { ...at(k * air), spot: k * air, lift: 4 * peak * q * (1 - q) * Math.min(1, (1 - k) / 0.12) };
     }
-    const k = clamp((gone - ui.airTime) / (ui.rollTime || 1), 0, 1);
-    return { ...at(air + k * (path.length - 1 - air)), lift: !r.shot.putt && k < 0.4 ? 0.16 * Math.sin(k / 0.4 * Math.PI) : 0 };
+    const k = clamp((gone - ui.airTime) / (ui.rollTime || 1), 0, 1), spot = air + k * (path.length - 1 - air);
+    // Too fast at the cup: the ball catches the lip and hops, so it does not look like it dropped.
+    const hop = r.cupAt === null ? -1 : (spot - r.cupAt) / 14;
+    const bump = hop >= 0 && hop < 1 ? 0.3 * Math.sin(hop * Math.PI) : 0;
+    return { ...at(spot), spot, lift: Math.max(bump, !r.shot.putt && k < 0.4 ? 0.16 * Math.sin(k / 0.4 * Math.PI) : 0) };
   }
 
   let lastTime = performance.now();
@@ -2879,6 +2943,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
       else { ball = r.land; if (r.holed) shrink = ui.phase === "rest" ? 1 - Math.min(1, (ui.clock - ui.phaseStart) / 220) : 0; }
       const follow = r.shot.putt ? 0.15 : 0.35, g = cameraFor(r.shot, r.from);
       g.x += (ball.x - r.from.x) * follow; g.y += (ball.y - r.from.y) * follow;
+      const plan = ui.cupPlan;
+      if (plan && (ui.phase !== "fly" || ball.spot >= plan.from)) {
+        Object.assign(g, { x: plan.x, y: plan.y, zoom: plan.zoom, turn: plan.turn });
+        if (calm && !ui.cupCam) Object.assign(cam, g);     // less motion asked for: cut to the close view, no zoom
+        ui.cupCam = true;
+      }
       moveCamera(g, dt * ui.speed);
     } else {
       if (ui.phase === "aim" && now > ui.gustNext && !(ui.touch && ui.touch.drag)) {        // the wind changes while you aim
