@@ -56,20 +56,30 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 #hud { position: absolute; inset: 0; pointer-events: none; color: #fff; font-family: var(--big); }
 #hudTop {
   position: absolute; left: 0; right: 0; top: 0; padding: calc(8px + var(--top)) 10px 0;
-  display: grid; grid-template-columns: 1fr 48px 1fr; gap: 6px;
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px;
 }
 .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px; line-height: 1.15; white-space: nowrap; }
 .chip b { display: block; font-weight: 400; font-size: 21px; }
 .chip small { display: block; font-size: 14px; color: var(--mint); }
 .right { text-align: right; }
 #score { font-size: 25px; line-height: .95; font-variant-numeric: tabular-nums; }
+/* the round's score to par, always in the middle of the top row */
+#parChip { min-width: 80px; padding: 6px 8px; text-align: center; }
+#toPar { font-size: 27px; line-height: .9; }
+#parChip small { font-size: 13px; }
+#parChip.under #toPar { color: var(--sun); }
+#parChip.over #toPar { color: #ffb4a8; }
+#toPar.pop { animation: pop .35s; }
 .round { pointer-events: auto; width: 48px; height: 48px; padding: 11px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); }
 .round svg { display: block; width: 24px; height: 24px; }
 .round.on { background: var(--sun); }
 .thin { display: flex; align-items: center; gap: 7px; height: 34px; font-size: 16px; padding: 0 10px; }
 .thin svg { width: 20px; height: 20px; flex: none; }
 #hillChip { justify-content: flex-end; }
-#sky { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; gap: 6px; }
+#sky { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto 34px; gap: 6px; }
+#muteBtn { position: relative; width: 34px; height: 34px; padding: 6px; }
+#muteBtn svg { width: 20px; height: 20px; }
+#muteBtn::after { content: ""; position: absolute; inset: -6px; }       /* a bigger spot for the thumb */
 #heatBar { flex: 1; height: 10px; border-radius: 5px; background: rgba(0, 0, 0, .35); overflow: hidden; }
 #heatFill { height: 100%; width: 0; border-radius: 5px; background: var(--sun); transition: width .25s, background-color .25s; }
 #mult { font-size: 19px; }
@@ -170,7 +180,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 #nameBox input { width: 100%; height: 54px; margin: 12px 0 4px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 12px; font: 600 20px/1 system-ui, sans-serif; color: var(--ink); background: #fff; -webkit-user-select: text; user-select: text; }
 #nameHelp { font-size: 14px; min-height: 20px; margin: 0 0 12px; color: var(--muted); }
 @media (max-height: 700px) { .screen h1 { padding-top: calc(20px + var(--top)); } }
-@media (prefers-reduced-motion: reduce) { #mult.pop { animation: none; } #heatFill { transition: none; } }
+@media (max-width: 340px) { .chip { padding-left: 8px; padding-right: 8px; } .chip small { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { #mult.pop, #toPar.pop { animation: none; } #heatFill { transition: none; } }
 </style>
 </head>
 <body>
@@ -180,13 +191,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
 
   <div id="hud" hidden>
     <div id="hudTop">
-      <div class="chip"><b id="holeText">Hole 1</b><small id="parText">Par 4, shot 1</small></div>
-      <button id="muteBtn" class="round" type="button" aria-label="Sound"></button>
-      <div class="chip right"><b id="score">0</b><small id="golf">0 shots, even</small></div>
+      <div class="chip"><b id="holeText">Hole 1</b><small id="parText">Par 4, 0 shots</small></div>
+      <div class="chip" id="parChip"><b id="toPar">E</b><small id="parWords">even par</small></div>
+      <div class="chip right"><b id="score">0</b><small id="golf">0 shots total</small></div>
       <div id="sky">
         <div class="chip thin"><svg id="windArrow" viewBox="0 0 24 24" fill="#ffd23e"><path d="M12 1l8 10h-5v12H9V11H4z"/></svg><span id="windText">2 mph</span></div>
         <div class="chip thin"><div id="heatBar"><div id="heatFill"></div></div><span id="mult">x1</span></div>
         <div class="chip thin" id="hillChip"><svg id="hillArrow" viewBox="0 0 24 24" fill="#ffd23e"><path d="M12 5l10 14H2z"/></svg><span id="hillText">Level</span></div>
+        <button id="muteBtn" class="round" type="button" aria-label="Sound"></button>
       </div>
     </div>
     <button id="viewBtn" class="round" type="button" aria-label="See the whole hole"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21V3l9 4-9 4"/><path d="M4 21h13"/></svg></button>
@@ -1167,61 +1179,187 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   };
 
   // ---------- sound ----------
-  let audio = null, muted = load("taptee.mute") === "1";
+  // Every sound is made right here in the browser. There are no sound files.
+  let audio = null, out = null, hiss = null, breeze = null, noAudio = false, voices = 0, queued = 0;
+  let muted = load("taptee.mute") === "1";
+  const LOUD = 0.8, MOST_VOICES = 64, heard = [];
+  const quiet = p => { if (p && p.catch) p.catch(() => {}); };
+  // Phones keep sound off until a finger touches the screen, so every touch calls this.
   function wakeAudio() {
-    try {
-      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state === "suspended") audio.resume();
-    } catch (e) { audio = null; }
+    if (noAudio) return;
+    if (!audio) {
+      try {
+        audio = new (window.AudioContext || window.webkitAudioContext)();
+        // One volume knob and one limiter for everything, so sounds that pile up cannot turn harsh.
+        const limit = audio.createDynamicsCompressor();
+        limit.threshold.value = -6; limit.knee.value = 6; limit.ratio.value = 20; limit.attack.value = 0.003; limit.release.value = 0.15;
+        out = audio.createGain(); out.gain.value = muted ? 0 : LOUD;
+        out.connect(limit); limit.connect(audio.destination);
+        // Three seconds of hiss. Every noisy sound is a short, filtered piece of it.
+        hiss = audio.createBuffer(1, audio.sampleRate * 3, audio.sampleRate);
+        const d = hiss.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const blip = audio.createBufferSource();          // one silent sample, which older phones need
+        blip.buffer = audio.createBuffer(1, 1, audio.sampleRate); blip.connect(audio.destination); blip.start();
+        startBreeze();
+      } catch (e) { audio = out = breeze = null; noAudio = true; return; }
+    }
+    if (audio.state !== "running" && !document.hidden) try { quiet(audio.resume()); } catch (e) {}
+    setBreeze();
   }
+  function voice(node, t, len, from) {
+    voices++; node.onended = () => { voices--; };
+    from === undefined ? node.start(t) : node.start(t, from);
+    node.stop(t + len);
+  }
+  // A plain note. opt: type, vol, to (slides to this pitch), soft (fade in time), wait.
   function tone(freq, len, opt = {}) {
-    if (muted || !audio) return;
+    if (voices >= MOST_VOICES) return;
     try {
-      const t = audio.currentTime + (opt.wait || 0), o = audio.createOscillator(), g = audio.createGain();
+      const t = audio.currentTime + (opt.wait || 0), o = audio.createOscillator(), g = audio.createGain(), vol = opt.vol || 0.15;
       o.type = opt.type || "sine";
       o.frequency.setValueAtTime(freq, t);
       if (opt.to) o.frequency.exponentialRampToValueAtTime(opt.to, t + len);
-      g.gain.setValueAtTime(opt.soft ? 0.0001 : opt.vol || 0.15, t);
-      if (opt.soft) g.gain.exponentialRampToValueAtTime(opt.vol, t + opt.soft);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + (opt.soft || 0.003));
       g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(g).connect(audio.destination);
-      o.start(t); o.stop(t + len);
+      o.connect(g); g.connect(out);
+      voice(o, t, len + 0.02);
     } catch (e) {}
   }
-  function noise(len, freq, vol, wait = 0, type = "bandpass") {
-    if (muted || !audio) return;
+  // A short piece of hiss through a filter. opt: type, q, to (the filter slides there), soft, wait.
+  function noise(len, freq, vol, opt = {}) {
+    if (voices >= MOST_VOICES) return;
     try {
-      const n = Math.floor(audio.sampleRate * len), buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
-      const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
-      src.buffer = buf; f.type = type; f.frequency.value = freq; g.gain.value = vol;
-      src.connect(f).connect(g).connect(audio.destination);
-      src.start(audio.currentTime + wait);
+      const t = audio.currentTime + (opt.wait || 0), src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+      src.buffer = hiss;
+      f.type = opt.type || "bandpass"; f.Q.value = opt.q || 1;
+      f.frequency.setValueAtTime(freq, t);
+      if (opt.to) f.frequency.exponentialRampToValueAtTime(opt.to, t + len);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + (opt.soft || 0.002));
+      g.gain.exponentialRampToValueAtTime(vol * 0.001, t + len);
+      src.connect(f); f.connect(g); g.connect(out);
+      voice(src, t, len + 0.02, Math.random() * (hiss.duration - len - 0.1));
     } catch (e) {}
+  }
+  // A very quiet breeze under the round. It fades in on the course and out on the menus.
+  function startBreeze() {
+    const src = audio.createBufferSource(), f = audio.createBiquadFilter(), swell = audio.createGain();
+    const drift = audio.createOscillator(), driftBy = audio.createGain(), gust = audio.createOscillator(), gustBy = audio.createGain();
+    src.buffer = hiss; src.loop = true;
+    f.type = "bandpass"; f.frequency.value = 560; f.Q.value = 0.5;
+    drift.frequency.value = 0.11; driftBy.gain.value = 190;            // the pitch wanders, like wind in the trees
+    drift.connect(driftBy); driftBy.connect(f.frequency);
+    gust.frequency.value = 0.071; gustBy.gain.value = 0.35;            // and it swells and dies down
+    gust.connect(gustBy); gustBy.connect(swell.gain);
+    breeze = audio.createGain(); breeze.gain.value = 0;
+    src.connect(f); f.connect(swell); swell.connect(breeze); breeze.connect(out);
+    src.start(); drift.start(); gust.start();
+  }
+  function setBreeze() {
+    if (!breeze) return;
+    const on = ui.screen === "play" && !muted;
+    breeze.gain.setTargetAtTime(on ? 0.045 + 0.003 * Math.min(20, TT.getHole(round).wind) : 0, audio.currentTime, 0.5);
   }
   const sound = {
-    swing(putt) { putt ? tone(520, 0.07, { type: "triangle", vol: 0.2 }) : (noise(0.12, 1800, 0.5), tone(240, 0.09, { type: "square", vol: 0.09, to: 90 })); },
-    land() { tone(150, 0.09, { vol: 0.22, to: 70 }); },
-    sand() { noise(0.25, 3200, 0.45); },
-    splash() { noise(0.45, 700, 0.8); tone(500, 0.3, { vol: 0.1, to: 120, wait: 0.05 }); },
-    out() { tone(220, 0.3, { type: "sawtooth", vol: 0.07, to: 110 }); },
+    // The club meets the ball. kind is driver, wood, iron, wedge, sand or putt. hard is 0 to 1.
+    swing(kind, hard = 1) {
+      const v = 0.55 + 0.45 * clamp(hard, 0, 1);
+      if (kind === "putt") {                                                   // a small tock
+        tone(880, 0.07, { vol: 0.22 * v }); tone(1760, 0.03, { type: "triangle", vol: 0.05 * v });
+        noise(0.02, 2400, 0.1 * v);
+        return;
+      }
+      const hit = 0.05;                                                        // the club cuts the air, then the hit
+      noise(hit + 0.03, 500, 0.07 * v, { to: 2600, soft: hit, q: 0.8 });
+      if (kind === "driver" || kind === "wood") {
+        const ring = kind === "driver" ? 3300 : 2500;                          // the hollow metal head rings
+        noise(0.05, 4200, (kind === "driver" ? 0.4 : 0.3) * v, { type: "highpass", wait: hit });
+        tone(ring, 0.16, { type: "triangle", vol: 0.1 * v, wait: hit }); tone(ring * 1.48, 0.1, { vol: 0.05 * v, wait: hit });
+        tone(210, 0.08, { vol: 0.22 * v, to: 80, wait: hit });
+      } else if (kind === "iron") {                                            // a crisp click, then turf
+        noise(0.04, 3000, 0.45 * v, { q: 0.9, wait: hit });
+        tone(300, 0.07, { vol: 0.2 * v, to: 110, wait: hit });
+        noise(0.12, 800, 0.12 * v, { type: "lowpass", wait: hit + 0.012 });
+      } else if (kind === "wedge") {                                           // softer and lower, with more grass
+        noise(0.045, 1900, 0.42 * v, { q: 0.8, wait: hit });
+        tone(230, 0.07, { vol: 0.16 * v, to: 95, wait: hit });
+        noise(0.18, 650, 0.13 * v, { type: "lowpass", wait: hit + 0.012 });
+      } else {                                                                 // out of the sand
+        tone(150, 0.09, { vol: 0.2 * v, to: 60, wait: hit });
+        noise(0.32, 2600, 0.3 * v, { to: 1200, q: 0.6, wait: hit, soft: 0.012 });
+      }
+    },
+    // The ball comes down on grass. ground is what it lands on.
+    land(ground) {
+      if (ground === "green") { tone(230, 0.07, { vol: 0.13, to: 130 }); tone(200, 0.05, { vol: 0.06, to: 120, wait: 0.17 }); }     // soft, with a small second hop
+      else if (ground === "rough" || ground === "out") { tone(120, 0.07, { vol: 0.13, to: 60 }); noise(0.2, 3800, 0.2, { q: 0.7, soft: 0.015 }); }     // a dull drop into tall grass
+      else { tone(150, 0.1, { vol: 0.22, to: 62 }); noise(0.05, 500, 0.12, { type: "lowpass" }); }                                   // fairway thud
+    },
+    sand() { tone(120, 0.08, { vol: 0.16, to: 55 }); noise(0.26, 3000, 0.3, { to: 1500, q: 0.6, soft: 0.008 }); },
+    splash() {
+      tone(420, 0.22, { vol: 0.14, to: 90 });                                                                       // plunk
+      noise(0.55, 1400, 0.5, { to: 500, q: 0.7, soft: 0.01 });                                                      // the splash
+      noise(0.4, 4200, 0.12, { type: "highpass", wait: 0.04, soft: 0.03 });                                         // spray
+      for (let i = 0; i < 4; i++) tone(1300 + Math.random() * 1400, 0.05, { vol: 0.04, to: 2600 + Math.random() * 600, wait: 0.2 + i * 0.07 + Math.random() * 0.05 });     // drops
+    },
+    out() {
+      noise(0.3, 3600, 0.16, { type: "highpass", soft: 0.03 });                                                     // into the bushes
+      tone(294, 0.2, { type: "triangle", vol: 0.1, wait: 0.12 }); tone(220, 0.34, { type: "triangle", vol: 0.1, wait: 0.3 });     // two falling notes
+    },
     miss() { tone(300, 0.18, { type: "triangle", vol: 0.13, to: 190 }); },
     groan() { for (const [f, w] of [[196, 0], [233, 0.04], [165, 0.02]]) tone(f, 0.75, { type: "triangle", vol: 0.07, to: f * 0.72, soft: 0.12, wait: w }); },
     lock() { tone(880, 0.05, { type: "triangle", vol: 0.14 }); },
     click() { tone(620, 0.035, { type: "triangle", vol: 0.1 }); },
-    tree() { tone(190, 0.08, { type: "square", vol: 0.12, to: 120 }); noise(0.3, 2400, 0.35, 0.03); },
-    cup() { [700, 560, 640].forEach((f, i) => tone(f, 0.06, { type: "triangle", vol: 0.2, wait: i * 0.055 })); },
+    tree() {
+      tone(520, 0.06, { type: "triangle", vol: 0.2, to: 380 }); tone(830, 0.04, { vol: 0.09 }); noise(0.03, 1500, 0.2, { q: 2 });     // a knock on wood
+      noise(0.4, 4500, 0.14, { type: "highpass", wait: 0.03, soft: 0.04 });                                                          // leaves
+    },
+    // The ball rattles down into the cup: one hollow knock, then quicker and smaller ones.
+    cup() {
+      tone(180, 0.12, { vol: 0.1, to: 120 });
+      for (const [f, wait, vol, len] of [[560, 0, 0.2, 0.09], [640, 0.085, 0.12, 0.06], [700, 0.15, 0.08, 0.05], [740, 0.2, 0.05, 0.04]]) {
+        tone(f, len, { type: "triangle", vol, to: f * 0.82, wait }); noise(0.03, 1300, vol * 0.9, { q: 5, wait });
+      }
+    },
     perfect() { tone(1047, 0.16, { vol: 0.13 }); tone(1568, 0.28, { vol: 0.13, wait: 0.07 }); },
     streak(m) { [0, 4, 7].forEach((n, i) => tone(392 * 2 ** ((n + m * 2) / 12), 0.13, { type: "triangle", vol: 0.14, wait: 0.1 + i * 0.06 })); },
+    // A few people clap. size 1 is short and light, for a birdie. size 2 is for better than that.
+    clap(size = 1) {
+      const n = size > 1 ? 36 : 20, span = size > 1 ? 1.6 : 0.95;
+      for (let i = 0; i < n; i++) {
+        const k = i / n, swell = Math.min(1, k * 5 + 0.4) * (1 - k * 0.75);
+        noise(0.035 + Math.random() * 0.02, 1000 + Math.random() * 1500, (0.2 + Math.random() * 0.24) * swell, { q: 1.4, wait: 0.04 + k * span + Math.random() * 0.05 });
+      }
+    },
     cheer() {
-      [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.24, { type: "triangle", vol: 0.13, wait: i * 0.08 }));
-      for (let i = 0; i < 26; i++) noise(0.035, 1100 + Math.random() * 900, 0.16 * (1 - i / 34), 0.1 + i * 0.045 + Math.random() * 0.04);
+      [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.24, { type: "triangle", vol: 0.12, wait: i * 0.08 }));
+      sound.clap(2);
     },
     bird() {
       const f = 2300 + Math.random() * 1500, n = 2 + Math.floor(Math.random() * 3);
       for (let i = 0; i < n; i++) tone(f * (1 + Math.random() * 0.12), 0.09, { vol: 0.022, to: f * (i % 2 ? 0.8 : 1.25), soft: 0.02, wait: i * 0.13 });
     }
   };
+  // The gate in front of every sound. Nothing plays when sound is off or the page is hidden,
+  // and the same sound cannot fire twice in a blink. That keeps a fast forward from piling sounds up.
+  const playedAt = {};
+  for (const name of Object.keys(sound)) {
+    const make = sound[name];
+    sound[name] = (...args) => {
+      if (muted || !audio || document.hidden) return;
+      if (audio.state !== "running") { if (++queued > 2) return; } else queued = 0;
+      const now = audio.currentTime;
+      if (now - playedAt[name] < 0.06) return;
+      playedAt[name] = now;
+      if (heard.push(name) > 60) heard.shift();
+      make(...args);
+    };
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (audio) try { quiet(document.hidden ? audio.suspend() : audio.resume()); } catch (e) {}
+  });
   let nextBird = 4000;
 
   // ---------- game screen state ----------
@@ -1232,7 +1370,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     shot: null, res: null, sweepStart: 0, sweepPhase: 0,
     pick: undefined, target: null, picked: false, moved: false, view: false, gust: 1, gustNext: 0,
     aim: 0, meterStart: 0, shape: "Straight", spin: "Normal", hint: null, touch: null,
-    shake: 0, flash: 0, kick: 0, shownScore: 0, hudScore: 0, ballHidden: false, down: false,
+    shake: 0, flash: 0, kick: 0, shownScore: 0, hudScore: 0, lying: 0, ballHidden: false, down: false,
     trail: [], bits: [], pops: [], rings: [], banner: null
   };
   const newSeed = () => (Math.random() * 0x7fffffff) | 0;
@@ -1873,14 +2011,28 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     if (shot.sand) return dist(round.ball, h.pin) < 40 ? "Green side sand" : "Fairway sand";
     return shot.onTee ? "On the tee" : { rough: "Tall grass", green: "On the green", fringe: "Fringe", firstcut: "First cut" }[shot.lie] || "Fairway";
   }
-  function showGolf() {
-    const n = TT.strokesSoFar(round);
-    put("golf", n + (n === 1 ? " shot, " : " shots, ") + golfScore(TT.relToPar(round)));
+  // The score to par counts finished holes only, so it never jumps in the middle of a hole.
+  // A hole joins in when its result shows, not while the last putt is still rolling.
+  const shots = n => n + (n === 1 ? " shot" : " shots");
+  function showGolf(pop) {
+    const card = round.card, flying = ui.phase === "fly", rolling = round.holeDone && (flying || ui.phase === "rest");
+    const done = rolling ? card.slice(0, -1) : card;
+    const here = flying ? Math.min(round.strokes, ui.lying + 1) : round.strokes;      // extra shots show when the ball stops
+    const rel = done.reduce((n, c) => n + c.strokes - c.par, 0);
+    put("parText", "Par " + TT.getHole(round).par + ", " + shots(here));
+    put("golf", shots(done.reduce((n, c) => n + c.strokes, 0) + (round.holeDone && !rolling ? 0 : here)) + " total");
+    const el = $("toPar"), text = rel === 0 ? "E" : golfScore(rel);
+    if (el.textContent !== text) {
+      el.textContent = text;
+      el.classList.remove("pop");
+      if (pop) { void el.offsetWidth; el.classList.add("pop"); }
+    }
+    put("parWords", rel === 0 ? "even par" : rel > 0 ? "over par" : "under par");
+    $("parChip").className = "chip" + (rel < 0 ? " under" : rel > 0 ? " over" : "");
   }
   function updateHud() {
     const h = TT.getHole(round), shot = ui.shot, lie = lieName(shot, h);
     put("holeText", "Hole " + (round.hole + 1));
-    put("parText", "Par " + h.par + ", shot " + (round.strokes + 1));
     showGolf();
     const full = TT.fullOf(shot, ui.shape), swing = TT.BAG[shot.pick].yd;
     put("club", shot.club);
@@ -1985,6 +2137,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     }
     sharpen(goal);
     updateHeat();
+    setBreeze();
   }
 
   function lineAngle(time) { return TT.sweepAt(ui.shot, (time - ui.sweepStart) / 1000, ui.sweepPhase); }
@@ -1999,13 +2152,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   }
 
   function shoot(input) {
+    ui.lying = round.strokes;
     const r = ui.res = TT.hit(round, { ...input, pick: ui.pick, target: ui.target, gust: ui.gust, shape: ui.shape, spin: ui.spin });
     const rolls = r.path.length - r.airPoints, flown = dist(r.from, r.path[r.airPoints - 1]);
     ui.airTime = r.shot.putt ? 0 : r.tree ? Math.max(260, 380 + flown * 2.4) : 420 + flown * 3;
     ui.rollTime = r.shot.putt ? clamp(rolls * TT.TUNE.tick * 1000 / 2.1, 260, 2300) : clamp(rolls * TT.TUNE.tick * 1000 / 2.3, 0, 1000);
     setPhase("fly", ui.airTime + ui.rollTime);
     updateHud();
-    sound.swing(r.shot.putt);
+    const club = r.shot.club;
+    sound.swing(r.shot.putt ? "putt" : r.shot.sand ? "sand" : club === "Driver" ? "driver" : club.includes("Wood") ? "wood" : r.shot.soft || club.includes("Wedge") ? "wedge" : "iron", r.power);
     if (r.shot.putt) return;
     const b = toScreen(r.from);
     if (r.shot.sand) { puff(b.x, b.y, COLOR.sand, 14, 15); burst(b.x, b.y, 10, [COLOR.sand, "#e2c688"], 0.25); }
@@ -2025,7 +2180,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     const r = ui.res, p = r.path[r.airPoints - 1], at = toScreen(p), ground = TT.terrain(TT.getHole(round), p.x, p.y);
     ui.down = true;
     if (r.tree || ["water", "sand"].includes(ground)) return;
-    sound.land(); puff(at.x, at.y, "#d9f0b0", 4, 7);
+    sound.land(ground); puff(at.x, at.y, "#d9f0b0", 4, 7);
   }
 
   function land() {
@@ -2051,16 +2206,17 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     } else if (r.hazard === "out") {
       ui.pops = []; sound.out(); banner("OUT OF BOUNDS", ["1 extra shot. Hit it again.", "-" + Math.abs(r.points)], COLOR.minus, 1150); ui.ballHidden = true; wait = 1000;
     } else if (r.missedPutt) {
-      r.lip ? sound.groan() : sound.miss();
+      r.lip ? sound.groan() : r.gimme ? sound.cup() : sound.miss();
       pop(r.why + (r.gimme ? " Tap in." : ""), p.x, p.y - 40, 30, r.niceLag || r.gimme ? "#fff" : COLOR.minus);
     } else if (r.tree) {
       sound.tree(); burst(p.x, p.y, 16, ["#2c8c4d", "#55b060", "#1d7443"], 0.25); pop("Tree!", p.x, p.y - 24, 28, "#d8f3c8", 1000);
     } else if (r.terrain === "sand") {
       sound.sand(); puff(p.x, p.y, COLOR.sand, 16, 17); pop(r.plugged ? "Buried!" : "Sand", p.x, p.y - 24, 26, COLOR.sand, 1000);
     } else if (r.terrain === "rough") pop("Tall grass", p.x, p.y - 24, 24, "#d8f3c8", 1000);
-    else if (r.gimme) pop("Tap in", p.x, p.y - 62, 28, "#fff");
+    else if (r.gimme) { sound.cup(); pop("Tap in", p.x, p.y - 62, 28, "#fff"); }
     updateHeat();
     setPhase("rest", wait);
+    showGolf();
   }
 
   function showHoleEnd() {
@@ -2071,12 +2227,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     if (r.bonus) subs.push((r.bonus > 0 ? "+" : "-") + comma(Math.abs(r.bonus)));
     banner(r.holeName, subs, good ? COLOR.sun : "#fff", good ? 1200 : 900);
     if (good) {
-      sound.cheer();
+      sound.clap(last.strokes <= last.par - 2 ? 2 : 1);
       const p = toScreen(TT.getHole(round).pin);
       burst(clamp(p.x, 40, W - 40), clamp(p.y, topY, ballY), last.strokes <= last.par - 2 ? 90 : 48, PARTY, 0.55, 0.0009);
     }
-    showGolf();
     setPhase("holeEnd", good ? 1150 : 850);
+    showGolf(true);
   }
 
   function step() {
@@ -2095,6 +2251,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     $("titleScreen").hidden = name !== "title";
     $("hud").hidden = name !== "play";
     $("endScreen").hidden = name !== "end";
+    setBreeze();
     resize();
   }
   function goHome() {
@@ -2217,7 +2374,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
     $("muteBtn").innerHTML = speaker(!muted);
     $("muteBtn").setAttribute("aria-label", muted ? "Turn sound on" : "Turn sound off");
   }
-  function toggleSound() { muted = !muted; save("taptee.mute", muted ? "1" : "0"); wakeAudio(); showSound(); if (!muted) sound.cup(); }
+  function toggleSound() {
+    muted = !muted; save("taptee.mute", muted ? "1" : "0");
+    wakeAudio(); showSound();
+    if (out) out.gain.setTargetAtTime(muted ? 0 : LOUD, audio.currentTime, 0.015);      // this also cuts off anything still ringing
+    setBreeze();
+    if (!muted) sound.cup();
+  }
 
   // ---------- taps and drags ----------
   function tap(time) {
@@ -2282,6 +2445,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   click("longer", () => changeClub(-1));
   click("shorter", () => changeClub(1));
   click("viewBtn", () => { if (canPlan()) { ui.view = !ui.view; sound.click(); updateHud(); sharpen(cameraFor(ui.shot, round.ball)); } });
+  for (const name of ["pointerdown", "pointerup", "touchend", "keydown"]) addEventListener(name, wakeAudio, { capture: true, passive: true });
   addEventListener("resize", resize);
   addEventListener("orientationchange", resize);
 
@@ -2402,7 +2566,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outli
   window.__tt = {
     get state() { return round; },
     get ui() { return ui; },
-    LB, toScreen, frame,
+    LB, toScreen, frame, sound, heard,
+    get audio() { return audio; },
+    get out() { return out; },
     // Drop the ball anywhere, for looking at a certain shot.
     jump(hole, ball) { round.hole = hole; round.strokes = ball ? 1 : 0; round.holeDone = false; round.ball = ball || { x: 0, y: 0 }; ui.banner = null; beginAim(!ball); },
     // 0, 0 is a perfect shot at the mark. aimError is a share of the full swing, -1 to 1.
